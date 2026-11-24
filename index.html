@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fort White Wood Works | Custom Milling, Moulding & Lumber</title>
+  <meta name="description" content="Fort White Wood Works — rough and finished lumber, custom moulding from 2,300+ patterns, paneling, crown, and handcrafted wood projects.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .hero {
+      position: relative; min-height: min(92vh, 860px); overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center;
+      color: #fff; isolation: isolate;
+    }
+    .hero-bg {
+      position: absolute; inset: -60px 0 0; z-index: -2;
+      /* Your photo sits on top; the illustration shows until images/cabin.jpg exists. */
+      background: url("images/cabin.jpg") center / cover no-repeat,
+                  url("images/cabin-illustration.svg") center / cover no-repeat, #2b1c12;
+      will-change: transform;
+    }
+    .hero::after { content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(180deg, rgba(20,12,6,.55) 0%, rgba(20,12,6,.15) 40%, rgba(20,12,6,.55) 100%); }
+
+    .marquee { overflow: hidden; white-space: nowrap; user-select: none; }
+    .marquee-track { display: inline-flex; animation: scroll-left 38s linear infinite; }
+    .marquee.reverse .marquee-track { animation-name: scroll-right; animation-duration: 46s; }
+    .marquee span {
+      font-family: var(--display); font-size: clamp(3rem, 10vw, 8.5rem); line-height: 1.05;
+      padding-right: .6em; letter-spacing: .02em;
+      color: var(--pine); text-shadow: 0 4px 0 #3b2416, 0 10px 30px rgba(0,0,0,.5);
+    }
+    .marquee span.outline { color: transparent; -webkit-text-stroke: 2px rgba(255,236,200,.9); text-shadow: none; }
+    .marquee.small span { font-size: clamp(1.4rem, 3.4vw, 2.6rem); color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+    .marquee.small span::after { content: "✦"; color: var(--cedar-2); margin-left: .6em; }
+    @keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @keyframes scroll-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+    .hero-copy { text-align: center; padding: 28px 20px 0; }
+    .hero-copy p { font-size: clamp(1.05rem, 2vw, 1.35rem); max-width: 46ch; margin: 0 auto 22px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .scroll-cue { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: #fff; opacity: .8; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; animation: bob 2s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translate(-50%, 6px); } }
+    .stat-band { background: var(--forest); color: var(--cream); }
+    .stat-band .tiles { padding: 28px 0; }
+    .stat-band .stat { text-align: center; }
+    .stat-band .stat b { display: block; font: 400 2.4rem var(--display); color: var(--pine); }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="hero" aria-label="Fort White Wood Works">
+    <div class="hero-bg" id="heroBg" role="img" aria-label="A cabin built entirely of wood"></div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="m1"></div></div>
+    <div class="marquee reverse small" aria-hidden="true"><div class="marquee-track" id="m2"></div></div>
+    <h1 class="visually-hidden" style="position:absolute;left:-9999px">Fort White Wood Works</h1>
+    <div class="hero-copy">
+      <p>From the log to the finished board — custom milling, moulding, paneling and handcrafted builds.</p>
+      <div class="hero-cta">
+        <a class="btn" href="catalog.html">Browse 2,300+ Patterns</a>
+        <a class="btn light" href="inventory.html">See What's in Stock</a>
+      </div>
+    </div>
+    <div class="scroll-cue">Scroll</div>
+  </section>
+
+  <section class="stat-band">
+    <div class="wrap tiles">
+      <div class="stat"><b>2,300+</b>moulding patterns on file</div>
+      <div class="stat"><b>Rough → S4S</b>milled to your spec</div>
+      <div class="stat"><b>Local</b>North Florida woodshop</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <div class="eyebrow">What we do</div>
+        <h2>Real wood, milled right here.</h2>
+        <p class="lead">Fort White Wood Works turns rough lumber into finished stock — crown, base, casing, beadboard, shiplap, tongue &amp; groove paneling and more — and builds the projects that use it.</p>
+        <ul class="feature-list">
+          <li>Run any of our 2,300+ moulding patterns, or match an existing profile</li>
+          <li>Rough and surfaced lumber, slabs and specialty stock in inventory</li>
+          <li>Custom builds: cabins, interiors, furniture, mantels and millwork</li>
+        </ul>
+        <p style="margin-top:22px"><a class="btn ghost" href="moulder.html">How our moulder works →</a></p>
+      </div>
+      <div class="tiles">
+        <a class="tile" href="inventory.html"><div class="num">01</div><h3>Current Inventory</h3><p>Lumber, slabs and finished goods ready now.</p></a>
+        <a class="tile" href="projects.html"><div class="num">02</div><h3>Projects</h3><p>Past work and what's on the bench today.</p></a>
+        <a class="tile" href="catalog.html"><div class="num">03</div><h3>Pattern Catalog</h3><p>Search every profile we can run.</p></a>
+        <a class="tile" href="calculator.html"><div class="num">04</div><h3>Lumber Calculator</h3><p>How much rough stock does your job need?</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <div class="eyebrow">From the shop</div>
+      <h2>Recent projects</h2>
+      <div class="grid" id="featured"></div>
+      <p style="margin-top:24px"><a class="btn ghost" href="projects.html">All projects →</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap" style="text-align:center">
+      <h2>Have a job in mind?</h2>
+      <p class="lead" style="margin:0 auto 22px">Send us a profile, a sketch or a cut list and we'll get you a price.</p>
+      <a class="btn" href="contact.html">Get a Quote</a>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    // Build the marquee strips (content duplicated so the loop is seamless).
+    const big = ["Fort White", "Wood Works", "Fort White", "Wood Works"];
+    const small = ["Rough Lumber", "Custom Moulding", "Crown & Casing", "Beadboard", "Shiplap", "Tongue & Groove", "Board & Batten", "Mantels", "Cabins", "Handcrafted"];
+    const fill = (el, words, outlineOdd) => {
+      const html = words.map((w, i) => `<span class="${outlineOdd && i % 2 ? "outline" : ""}">${w}</span>`).join("");
+      el.innerHTML = html + html;
+    };
+    fill(document.getElementById("m1"), big, true);
+    fill(document.getElementById("m2"), small, false);
+
+    // Gentle parallax on the hero photo.
+    const bg = document.getElementById("heroBg");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      addEventListener("scroll", () => { bg.style.transform = `translateY(${scrollY * 0.3}px)`; }, { passive: true });
+    }
+
+    // Featured projects from the projects sheet.
+    FWWW.loadCSV("projects").then((rows) => {
+      const el = document.getElementById("featured");
+      el.innerHTML = rows.slice(0, 3).map((p) => {
+        const img = (p.images || "").split("|")[0];
+        return `<a class="card clickable" href="projects.html" style="text-decoration:none;color:inherit">
+          <div class="card-media">${img ? `<img src="${FWWW.esc(img)}" alt="" loading="lazy">` : '<div class="wood-ph">Photo coming</div>'}
+            <span class="badge ${/^current/i.test(p.status) ? "current" : "completed"}">${FWWW.esc(p.status)}</span></div>
+          <div class="card-body"><h3>${FWWW.esc(p.title)}</h3><div class="meta">${FWWW.esc(p.category)} · ${FWWW.esc(p.year)}</div></div></a>`;
+      }).join("");
+    }).catch(() => {});
+  </script>
+</body>
+</html>

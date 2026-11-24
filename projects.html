@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects | Fort White Wood Works</title>
+  <meta name="description" content="Current and past projects from Fort White Wood Works: interiors, millwork, siding, furniture and cabins.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 16px; }
+    .gallery img { aspect-ratio: 1; object-fit: cover; border-radius: 6px; cursor: zoom-in; }
+    .hero-img { width: 100%; max-height: 440px; object-fit: cover; border-radius: 10px; margin-bottom: 16px; }
+    .proj-section h2 { margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="wrap">
+      <div class="eyebrow" style="color:var(--pine)">From the shop</div>
+      <h1>Projects</h1>
+      <p class="lead">What's on the bench now and what we've finished. Click any project for photos and details.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:20px">
+    <div class="wrap">
+      <div class="chips" id="filters" role="group" aria-label="Filter projects">
+        <button class="chip" data-f="" aria-pressed="true">All</button>
+        <button class="chip" data-f="current" aria-pressed="false">In progress</button>
+        <button class="chip" data-f="completed" aria-pressed="false">Completed</button>
+      </div>
+      <div id="sections"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/projects.js"></script>
+</body>
+</html>

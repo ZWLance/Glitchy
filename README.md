@@ -1,0 +1,80 @@
+# Fort White Wood Works — website
+
+Plain HTML/CSS/JavaScript with no build step and no server code. It can be hosted free on GitHub Pages, Netlify or Cloudflare Pages.
+
+| Page | File | Content comes from |
+|---|---|---|
+| Home (scrolling title over cabin) | `index.html` | `images/cabin.jpg` (falls back to `images/cabin-illustration.svg`) |
+| Current Inventory | `inventory.html` | `data/inventory.csv` **or a Google Sheet** |
+| Projects (current + past) | `projects.html` | `data/projects.csv` |
+| The Moulder | `moulder.html` | text in the page |
+| Pattern Catalog (2,300+) | `catalog.html` | `data/patterns.csv` |
+| Lumber Calculator | `calculator.html` | `js/lumber-math.js` |
+| Contact | `contact.html` | `js/config.js` |
+
+**Business info, phone, email, hours, social links and data sources all live in `js/config.js`.** Edit that file first.
+
+## Preview locally
+
+```bash
+python3 -m http.server 8000     # then open http://localhost:8000
+```
+(Opening the HTML files directly from disk won't load the CSV data; browsers block that.)
+
+## Updating inventory the easy way (Google Sheets)
+
+1. Make a Google Sheet with this header row (copy it from `data/inventory.csv`):
+   `id, item, category, species, dimensions, quantity, unit, price, price_unit, status, image, notes`
+2. **File → Share → Publish to web** → choose the sheet → **Comma-separated values (.csv)** → Publish. Copy the link.
+3. In `js/config.js`, set `data.inventory` to that link.
+
+From then on, editing the sheet from a phone, tablet or PC updates the website within a few minutes. Google caches published sheets briefly. You never touch code.
+
+- **status**: `Available`, `Low`, `Sold Out`, `On Order`. These drive the colored badge. Sold-out items hide unless the visitor picks "Everything."
+- **quantity** `0` also counts as out of stock (unless the status is On Order).
+- **price** blank shows "Call for price."
+- **image**: a full image URL, or a path such as `images/inventory/pecan-slab.jpg`.
+
+Projects and patterns work the same way. Point `data.projects` or `data.patterns` at a published sheet if you prefer.
+
+## Loading the full pattern catalog
+
+`data/patterns.csv` currently holds **32 sample patterns** to show the layout. To load all 2,300, fill in a spreadsheet with these columns and save or publish it as CSV:
+
+`pattern_no, name, category, style, thickness, width, description, image`
+
+- Thickness and width accept `11/16`, `4-5/8` or decimals.
+- Categories are free text, and filter chips are built from whatever's in the sheet. The profile drawing is chosen from keywords in the category (Crown, Base, Casing, Chair Rail, Beadboard, Shiplap, Tongue & Groove, Siding, Quarter Round & Cove, Stop, Handrail, Paneling) plus a few name hints (`cove`, `dutch`, `log`, `drop`, `flush`, `double`).
+- Put a scan or photo of the real profile in `image` and it replaces the generated drawing.
+
+The catalog searches, filters and pages through thousands of rows in the browser without trouble.
+
+## Projects
+
+`data/projects.csv`: `title, status, year, category, location, description, images`
+`status` = `Current` or `Completed`. Separate multiple images with `|`, e.g. `images/projects/cabin1.jpg|images/projects/cabin2.jpg`. The first image is the cover.
+
+## Contact form
+
+With `formEndpoint` blank, the form opens the visitor's email app. For true web-form delivery, create a free form at formspree.io and paste its endpoint into `config.js`.
+
+The Facebook page feed on the Contact page appears automatically once `social.facebook` is your real page URL.
+
+## Lumber calculator
+
+All math is in `js/lumber-math.js`: pure functions with every shop allowance in `DEFAULTS`. Tests:
+
+```bash
+node tests/lumber-math.test.js
+```
+
+Three modes:
+1. **Cut list**: finished parts become rough BF. Rough thickness comes from a quarter table, plus width/length allowances and a waste %.
+2. **Moulding run**: finished profile × linear feet. The blank is finished width plus moulder cleanup plus rip kerf, and setup footage and waste are added on top.
+3. **Wall / ceiling**: square feet ÷ exposed face gives linear feet, then the same moulder math.
+
+Visitors can adjust allowances under "Shop allowances (advanced)." The defaults are starting points, to be calibrated to the shop's real numbers.
+
+## Deploy (GitHub Pages)
+
+Repo **Settings → Pages → Deploy from branch** → pick the branch and `/ (root)`. A `.nojekyll` file is included.

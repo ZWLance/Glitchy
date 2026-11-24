@@ -1,0 +1,136 @@
+/*
+ * Draws an approximate cross-section for a moulding pattern from its category
+ * and real thickness/width, so all 2,300 patterns get a drawing even before
+ * anyone photographs or scans them. A pattern with an `image` column uses
+ * that instead.
+ *
+ * Geometry is in inches: x runs across the width (0 → W), y is height above
+ * the flat back (0 → T). The SVG is drawn face-up, true to scale.
+ */
+(function () {
+  const P = (pts) => pts.map((p, i) => (typeof p === "string" ? p : (i ? "L" : "M") + p[0].toFixed(3) + " " + p[1].toFixed(3))).join(" ");
+
+  // Each returns an SVG path string in inch coordinates (y up; flipped later).
+  const SHAPES = {
+    crown(W, T) {
+      return `M0 0 L${W * .12} 0 L0 ${T * .3} L0 ${T * .42}
+        C${W * .18} ${T * .42} ${W * .22} ${T * .98} ${W * .45} ${T * .95}
+        C${W * .62} ${T * .93} ${W * .6} ${T * .55} ${W * .78} ${T * .62}
+        L${W * .82} ${T} L${W} ${T} L${W} ${T * .3} L${W * .88} 0 Z`;
+    },
+    base(W, T) {
+      return `M0 0 L0 ${T} L${W * .78} ${T}
+        C${W * .86} ${T} ${W * .84} ${T * .55} ${W * .92} ${T * .55}
+        C${W * .97} ${T * .55} ${W} ${T * .45} ${W} ${T * .35} L${W} 0 Z`;
+    },
+    casing(W, T) {
+      return `M0 0 L0 ${T * .55} L${W * .12} ${T * .55} L${W * .12} ${T * .68}
+        L${W * .42} ${T * .72} L${W * .45} ${T * .86}
+        C${W * .6} ${T * .86} ${W * .7} ${T} ${W * .85} ${T}
+        C${W * .97} ${T} ${W} ${T * .8} ${W} ${T * .55} L${W} 0 Z`;
+    },
+    chair(W, T) {
+      return `M0 0 L0 ${T * .4} C${W * .15} ${T * .4} ${W * .15} ${T * .8} ${W * .3} ${T * .8}
+        C${W * .4} ${T} ${W * .6} ${T} ${W * .7} ${T * .8}
+        C${W * .85} ${T * .8} ${W * .85} ${T * .4} ${W} ${T * .4} L${W} 0 Z`;
+    },
+    tg(W, T, beads = 0, vjoint = true) {
+      const tg = Math.min(0.3, W * 0.08), tt = T * 0.34, y1 = (T - tt) / 2, y2 = y1 + tt;
+      const c = vjoint ? Math.min(0.08, T * .12) : 0;
+      const body = W - tg;
+      let face = "";
+      // beads: small half-round grooves on the face
+      for (let i = 1; i <= beads; i++) {
+        const x = body * i / (beads + 1), r = Math.min(.09, T * .18);
+        face += ` L${x - r} ${T} A${r} ${r} 0 0 0 ${x + r} ${T}`;
+      }
+      return `M0 0 L0 ${y1} L${tg * .9} ${y1} L${tg * .9} ${y2} L0 ${y2} L0 ${T - c} L${c} ${T}
+        ${face} L${body - c} ${T} L${body} ${T - c} L${body} ${y2} L${W} ${y2 - tt * .1} L${W} ${y1 + tt * .1} L${body} ${y1} L${body} 0 Z`;
+    },
+    shiplap(W, T, cove = false) {
+      const r = Math.min(0.375, W * .08), h = T / 2;
+      const top = cove
+        ? `L${r} ${h} C${r} ${T * .95} ${r * 2} ${T} ${r * 3} ${T}`
+        : `L${r} ${h} L${r} ${T}`;
+      return `M0 0 L0 ${h} ${top} L${W} ${T} L${W} ${h} L${W - r} ${h} L${W - r} 0 Z`;
+    },
+    flat(W, T) {
+      const e = Math.min(.06, T * .12);
+      return `M0 0 L0 ${T - e} L${e} ${T} L${W - e} ${T} L${W} ${T - e} L${W} 0 Z`;
+    },
+    bevel(W, T) { return `M0 0 L0 ${T * .3} L${W} ${T} L${W} 0 Z`; },
+    log(W, T) {
+      const t = T * .55;
+      return `M0 0 L0 ${t} C${W * .05} ${T * 1.05} ${W * .95} ${T * 1.05} ${W} ${t} L${W} ${T * .35} L${W * .92} ${T * .35} L${W * .92} 0 Z`;
+    },
+    quarter(W, T) { return `M0 0 L0 ${T} A${W} ${T} 0 0 0 ${W} 0 Z`; },
+    cove(W, T) { const r = Math.min(W, T) * .8; return `M0 0 L0 ${T} L${W - r} ${T} A${r} ${r} 0 0 1 ${W} ${T - r} L${W} 0 Z`; },
+    stop(W, T) {
+      return `M0 0 L0 ${T} L${W * .55} ${T} C${W * .8} ${T} ${W * .78} ${T * .45} ${W} ${T * .4} L${W} 0 Z`;
+    },
+    handrail(W, T) {
+      const p = W * .3;
+      return `M0 ${T * .15} C0 ${T * .7} ${W * .1} ${T} ${W / 2} ${T} C${W * .9} ${T} ${W} ${T * .7} ${W} ${T * .15}
+        L${W * .85} 0 L${W / 2 + p / 2} 0 L${W / 2 + p / 2} ${T * .12} L${W / 2 - p / 2} ${T * .12} L${W / 2 - p / 2} 0 L${W * .15} 0 Z`;
+    },
+    panel(W, T) {
+      return `M0 0 L0 ${T} L${W * .6} ${T} C${W * .7} ${T} ${W * .7} ${T * .7} ${W * .8} ${T * .7}
+        L${W} ${T * .7} L${W} ${T * .62} L${W * .86} ${T * .62} L${W * .86} ${T * .38} L${W} ${T * .38} L${W} 0 Z`;
+    },
+  };
+
+  function shapeFor(p, W, T) {
+    const cat = (p.category || "").toLowerCase(), name = (p.name || "").toLowerCase();
+    if (cat.includes("crown")) return SHAPES.crown(W, T);
+    if (cat.includes("base")) return SHAPES.base(W, T);
+    if (cat.includes("casing")) return SHAPES.casing(W, T);
+    if (cat.includes("chair")) return SHAPES.chair(W, T);
+    if (cat.includes("bead")) return SHAPES.tg(W, T, name.match(/two|double/) ? 2 : 1, false);
+    if (cat.includes("shiplap")) return SHAPES.shiplap(W, T, /cove|dutch/.test(name));
+    if (cat.includes("tongue")) return SHAPES.tg(W, T, 0, !/flush|floor/.test(name));
+    if (cat.includes("siding")) {
+      if (/log/.test(name)) return SHAPES.log(W, T);
+      if (/drop/.test(name)) return SHAPES.shiplap(W, T, true);
+      return SHAPES.bevel(W, T);
+    }
+    if (cat.includes("quarter") || cat.includes("cove")) return /cove/.test(name) ? SHAPES.cove(W, T) : SHAPES.quarter(W, T);
+    if (cat.includes("stop")) return SHAPES.stop(W, T);
+    if (cat.includes("handrail")) return SHAPES.handrail(W, T);
+    if (cat.includes("panel")) return SHAPES.panel(W, T);
+    return SHAPES.flat(W, T);
+  }
+
+  /**
+   * profileSVG(pattern, { dims: bool }) → SVG markup string.
+   * pattern: { category, name, thickness, width } (dimension strings ok).
+   */
+  function profileSVG(p, opts = {}) {
+    const W = LumberMath.parseDim(p.width) || 3, T = LumberMath.parseDim(p.thickness) || 0.75;
+    const pad = Math.max(W, T) * (opts.dims ? 0.16 : 0.08);
+    const vbW = W + pad * 2, vbH = Math.max(T + pad * 2, W * 0.32);
+    const id = "g" + Math.random().toString(36).slice(2, 8);
+    const d = shapeFor(p, W, T);
+    const fs = Math.max(W, T) * 0.055;
+    // Dimension callouts in normal SVG coords (back of board at y=0, face at y=-T).
+    const sw = fs * 0.08, dy = pad * 0.45, dx = W + pad * 0.3;
+    const dims = opts.dims
+      ? `<g font-family="Source Sans 3, sans-serif" font-size="${fs}" fill="#5a3822" stroke="#b5622e" stroke-width="${sw}">
+           <line x1="0" y1="${dy}" x2="${W}" y2="${dy}"/><line x1="0" y1="${dy - fs * .3}" x2="0" y2="${dy + fs * .3}"/><line x1="${W}" y1="${dy - fs * .3}" x2="${W}" y2="${dy + fs * .3}"/>
+           <line x1="${dx}" y1="0" x2="${dx}" y2="${-T}"/><line x1="${dx - fs * .3}" y1="0" x2="${dx + fs * .3}" y2="0"/><line x1="${dx - fs * .3}" y1="${-T}" x2="${dx + fs * .3}" y2="${-T}"/>
+           <text stroke="none" x="${W / 2}" y="${dy + fs * 1.15}" text-anchor="middle">${LumberMath.toFraction(W)}"</text>
+           <text stroke="none" x="${dx + fs * .45}" y="${-T / 2 + fs * .35}">${LumberMath.toFraction(T)}"</text>
+         </g>` : "";
+    const vbX = -pad, vbY = -T - (opts.dims ? pad * 0.6 : (vbH - T) / 2);
+    const vbW2 = opts.dims ? W + pad * 2.6 : vbW, vbH2 = opts.dims ? T + pad * 2.2 : vbH;
+    return `<svg viewBox="${vbX} ${vbY} ${vbW2} ${vbH2}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Profile drawing of ${p.name}">
+      <defs><pattern id="${id}" width="${W / 6}" height="${T}" patternUnits="userSpaceOnUse" patternTransform="rotate(2)">
+        <rect width="${W / 6}" height="${T}" fill="#e0b47c"/><rect width="${W / 40}" height="${T}" x="${W / 14}" fill="#c9965a"/></pattern></defs>
+      <g transform="scale(1,-1)">
+        <path d="${d}" fill="url(#${id})" stroke="#3b2416" stroke-width="${Math.max(W, T) * 0.012}" stroke-linejoin="round"/>
+      </g>
+      ${dims}
+    </svg>`;
+  }
+
+  window.Profiles = { profileSVG };
+})();

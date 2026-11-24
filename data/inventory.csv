@@ -1,0 +1,13 @@
+id,item,category,species,dimensions,quantity,unit,price,price_unit,status,image,notes
+INV-001,Rough Sawn Cypress,Rough Lumber,Cypress,4/4 x 6-12 in. random width,850,BF,4.25,per BF,Available,,"Air dried, random lengths 8-16 ft"
+INV-002,Rough Sawn Heart Pine,Rough Lumber,Heart Pine (reclaimed),5/4 x 6-10 in.,220,BF,9.50,per BF,Low,,Reclaimed from a 1920s tobacco barn
+INV-003,Red Oak S4S,Surfaced Lumber,Red Oak,3/4 x 5-1/2 in. x 8 ft,64,boards,38.00,each,Available,,Kiln dried
+INV-004,Live Edge Pecan Slab,Slabs,Pecan,2-1/4 x 22 x 96 in.,1,slab,650.00,each,Available,,Great dining table top
+INV-005,Live Edge Cypress Slab,Slabs,Cypress,2 x 18-20 x 84 in.,3,slabs,425.00,each,Available,,
+INV-006,Pine Beadboard (Pattern BB-104),Moulding & Paneling,Southern Yellow Pine,5/16 x 3-1/2 in.,1200,LF,1.35,per LF,Available,,Ready to ship
+INV-007,Cypress Shiplap 1x8,Moulding & Paneling,Cypress,3/4 x 7-1/4 in.,0,LF,3.10,per LF,Sold Out,,Next run scheduled — ask for date
+INV-008,Poplar Crown (Pattern CR-210),Moulding & Paneling,Poplar,11/16 x 4-5/8 in.,340,LF,4.75,per LF,Available,,Paint grade
+INV-009,Cedar Board & Batten Kit,Moulding & Paneling,Western Red Cedar,1x10 boards + 1x3 battens,0,sets,,each,On Order,,Arriving next month
+INV-010,Rustic Mantel Beam,Finished Goods,Heart Pine,6 x 8 x 72 in.,2,each,385.00,each,Available,,"Hand hewn, oil finish"
+INV-011,Walnut Cutting Board,Finished Goods,Black Walnut,1-1/4 x 12 x 18 in.,9,each,85.00,each,Available,,End grain
+INV-012,Rough Sawn White Oak,Rough Lumber,White Oak,8/4 x 6-10 in.,410,BF,8.75,per BF,Available,,"Kiln dried, 8-12 ft"

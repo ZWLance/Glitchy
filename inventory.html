@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Current Inventory | Fort White Wood Works</title>
+  <meta name="description" content="Rough and surfaced lumber, live-edge slabs, moulding and finished goods in stock now at Fort White Wood Works.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="wrap">
+      <div class="eyebrow" style="color:var(--pine)">In the yard &amp; on the rack</div>
+      <h1>Current Inventory</h1>
+      <p class="lead">What's on hand right now. Quantities change daily — call or message to hold anything.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:20px">
+    <div class="wrap">
+      <div class="toolbar">
+        <div class="grow"><label for="q">Search</label><input id="q" type="search" placeholder="Species, item, size…"></div>
+        <div><label for="species">Species</label><select id="species"><option value="">All species</option></select></div>
+        <div><label for="avail">Show</label><select id="avail"><option value="instock">In stock</option><option value="">Everything</option></select></div>
+      </div>
+      <div class="chips" id="cats" role="group" aria-label="Category"></div>
+      <div class="result-count" id="count"></div>
+      <div class="grid" id="grid"></div>
+      <p class="hint" id="updated" style="margin-top:28px"></p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/inventory.js"></script>
+</body>
+</html>

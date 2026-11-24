@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us | Fort White Wood Works</title>
+  <meta name="description" content="Contact Fort White Wood Works for quotes on lumber, custom moulding and woodworking projects.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    #contactSocial .social-link { background: var(--walnut); color: var(--pine); }
+    #fbFeed iframe { width: 100%; border: 0; border-radius: 10px; background: #fff; }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="wrap">
+      <div class="eyebrow" style="color:var(--pine)">Get in touch</div>
+      <h1>Contact Us</h1>
+      <p class="lead">Quotes, questions, or a profile you need matched — send it over and we'll get back to you.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="wrap split" style="align-items:start">
+      <form id="contactForm" class="card" style="padding:28px" novalidate>
+        <h2>Send a message</h2>
+        <div class="field-row">
+          <div class="field"><label for="name">Name</label><input id="name" name="name" required autocomplete="name"></div>
+          <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+        </div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="subject">What's this about?</label>
+          <select id="subject" name="subject">
+            <option>Quote — moulding / pattern run</option><option>Quote — lumber from inventory</option>
+            <option>Custom project</option><option>Profile matching</option><option>Moulder run</option><option>Other</option>
+          </select></div>
+        <div class="field"><label for="pattern">Pattern # or item (optional)</label><input id="pattern" name="pattern" placeholder="e.g. CR-210, INV-004"></div>
+        <div class="field"><label for="message">Details</label><textarea id="message" name="message" rows="6" required placeholder="Species, footage, sizes, timeline…"></textarea></div>
+        <button class="btn" type="submit">Send</button>
+        <p class="hint" id="formStatus" role="status" style="margin-top:12px"></p>
+      </form>
+      <div>
+        <div class="card" style="padding:28px;margin-bottom:20px">
+          <h3>Call or stop by</h3>
+          <p id="contactInfo"></p>
+          <table class="spec" id="hours"></table>
+          <h3 style="margin-top:20px">Follow along</h3>
+          <div class="social" id="contactSocial" style="--x:0"></div>
+        </div>
+        <div id="fbFeed"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/contact.js"></script>
+</body>
+</html>

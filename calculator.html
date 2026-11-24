@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumber Calculator | Fort White Wood Works</title>
+  <meta name="description" content="Estimate how much rough lumber you need for a cut list, a moulding run, or paneling and siding coverage.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .calc { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; }
+    @media (max-width: 900px) { .calc { grid-template-columns: 1fr; } }
+    .calc > * { min-width: 0; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tabs button { flex: 1 1 160px; padding: 12px; border: 2px solid var(--line); background: #fff; border-radius: 10px; cursor: pointer; text-align: left; font: inherit; }
+    .tabs button b { display: block; font-family: var(--slab); color: var(--walnut); font-size: 1.05rem; }
+    .tabs button small { color: var(--muted); }
+    .tabs button[aria-selected="true"] { border-color: var(--cedar); background: #fff7ee; }
+    .panel { display: none; } .panel.active { display: block; }
+    .cut-table { width: 100%; border-collapse: collapse; }
+    .cut-table th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: left; padding: 0 6px 6px; }
+    .cut-table td { padding: 4px; }
+    .cut-table input { padding: 8px; min-width: 56px; }
+    @media (max-width: 520px) { .cut-table td:first-child input { min-width: 90px; } }
+    .cut-table .del { background: none; border: 0; color: var(--bad); font-size: 1.4rem; cursor: pointer; }
+    .result { position: sticky; top: 80px; background: var(--walnut); color: var(--cream); border-radius: 14px; padding: 24px; }
+    .result h2 { color: var(--pine); }
+    .big { font: 400 2.6rem/1.1 var(--display); color: #fff; }
+    .big small { font: 600 1rem var(--sans); color: var(--pine); margin-left: 6px; }
+    .result table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    .result td { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .result td:last-child { text-align: right; font-weight: 700; }
+    .result details { margin-top: 16px; font-size: .92rem; color: #e8dccb; }
+    .result summary { cursor: pointer; color: var(--pine); font-weight: 700; }
+    .result ol { padding-left: 20px; } .result li { margin: 6px 0; }
+    .result .warn { background: rgba(163,50,42,.35); padding: 8px 12px; border-radius: 8px; margin-top: 10px; }
+    .settings { margin-top: 28px; }
+    .settings summary { cursor: pointer; font: 700 1.05rem var(--slab); color: var(--walnut); }
+    .settings .field-row { margin-top: 12px; }
+    .ref { width: 100%; border-collapse: collapse; font-size: .95rem; background: #fff; }
+    .ref th, .ref td { border: 1px solid var(--line); padding: 6px 10px; text-align: center; }
+    .ref th { background: var(--paper); }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="wrap">
+      <div class="eyebrow" style="color:var(--pine)">Plan your order</div>
+      <h1>Rough Lumber Calculator</h1>
+      <p class="lead">Work backwards from finished dimensions to the rough lumber you need — including planing, ripping, moulder setup and waste. Enter sizes as fractions (3/4, 1-1/2) or decimals.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:28px">
+    <div class="wrap calc">
+      <div>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-mode="cut" aria-selected="true"><b>Cut list</b><small>Furniture, cabinets, parts</small></button>
+          <button role="tab" data-mode="linear" aria-selected="false"><b>Moulding run</b><small>Linear feet of a profile</small></button>
+          <button role="tab" data-mode="area" aria-selected="false"><b>Wall / ceiling</b><small>Square feet of paneling or siding</small></button>
+        </div>
+
+        <!-- Cut list -->
+        <section class="panel active" id="p-cut">
+          <div style="overflow-x:auto"><table class="cut-table">
+            <thead><tr><th>Part</th><th>Qty</th><th>Thick</th><th>Width</th><th>Length</th><th></th></tr></thead>
+            <tbody id="cutRows"></tbody>
+          </table></div>
+          <button class="btn small ghost" id="addRow" style="margin-top:10px">+ Add part</button>
+          <p class="hint">Finished dimensions in inches. Rough thickness is picked automatically from the quarter table below.</p>
+        </section>
+
+        <!-- Moulding -->
+        <section class="panel" id="p-linear">
+          <p class="notice" id="patternNote" hidden></p>
+          <div class="field-row">
+            <div class="field"><label for="lT">Finished thickness</label><input id="lT" value="3/4"></div>
+            <div class="field"><label for="lW">Finished width</label><input id="lW" value="3-1/2"></div>
+            <div class="field"><label for="lLF">Linear feet needed</label><input id="lLF" inputmode="decimal" value="200"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="lQ">Rough stock</label><select id="lQ" class="qsel"></select></div>
+          </div>
+        </section>
+
+        <!-- Area -->
+        <section class="panel" id="p-area">
+          <div class="field-row">
+            <div class="field"><label for="aSq">Area to cover (sq ft)</label><input id="aSq" inputmode="decimal" value="400"></div>
+            <div class="field"><label for="aT">Board thickness</label><input id="aT" value="3/4"></div>
+            <div class="field"><label for="aW">Overall board width</label><input id="aW" value="5-1/2"></div>
+            <div class="field"><label for="aE">Exposed face (coverage)</label><input id="aE" placeholder="auto"><div class="hint">Width showing after the lap or tongue. Blank = width − 3/8".</div></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="aQ">Rough stock</label><select id="aQ" class="qsel"></select></div>
+          </div>
+          <p class="hint">Tip: wall area = perimeter × height, minus large openings. Ceilings = length × width.</p>
+        </section>
+
+        <div class="field-row" style="margin-top:8px">
+          <div class="field"><label for="price">Rough lumber price ($ / BF, optional)</label><input id="price" inputmode="decimal" placeholder="e.g. 4.25"></div>
+        </div>
+
+        <details class="settings">
+          <summary>Shop allowances (advanced)</summary>
+          <p class="hint">These are the defaults we use. Adjust them if your project calls for it.</p>
+          <h4>Cut list</h4>
+          <div class="field-row">
+            <div class="field"><label>Width allowance (in.)</label><input data-set="cutList.widthAllowance"></div>
+            <div class="field"><label>Length allowance (in.)</label><input data-set="cutList.lengthAllowance"></div>
+            <div class="field"><label>Waste / defect %</label><input data-set="cutList.wastePct"></div>
+          </div>
+          <h4>Moulder</h4>
+          <div class="field-row">
+            <div class="field"><label>Blank width over finished (in.)</label><input data-set="moulder.widthAllowance"></div>
+            <div class="field"><label>Rip kerf (in.)</label><input data-set="moulder.ripKerf"></div>
+            <div class="field"><label>Waste / defect %</label><input data-set="moulder.wastePct"></div>
+            <div class="field"><label>Setup footage (LF)</label><input data-set="moulder.setupLF"></div>
+          </div>
+          <h4>Wall / ceiling</h4>
+          <div class="field-row">
+            <div class="field"><label>Layout / cut-off waste %</label><input data-set="coverage.wastePct"></div>
+          </div>
+          <h4>Rough → finished thickness</h4>
+          <table class="ref" id="qTable"><thead><tr><th>Rough (quarters)</th><th>Nominal</th><th>Max finished</th></tr></thead><tbody></tbody></table>
+          <button class="btn small ghost" id="resetSet" style="margin-top:12px">Reset to defaults</button>
+        </details>
+      </div>
+
+      <aside class="result" aria-live="polite" id="result"></aside>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/lumber-math.js"></script>
+  <script src="js/calculator.js"></script>
+</body>
+</html>
