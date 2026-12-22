@@ -98,14 +98,18 @@
     $("count").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
+  // Detail view. Every pattern can be run at any thickness/width and with a
+  // tapered (raked) face, so the drawing, rough stock and links follow the
+  // customer's custom size live.
   function showDetail(no) {
     const p = all.find((x) => x.pattern_no === no); if (!p) return;
-    const calc = `calculator.html?mode=linear&t=${encodeURIComponent(p.thickness)}&w=${encodeURIComponent(p.width)}&pattern=${encodeURIComponent(p.pattern_no)}`;
-    const quote = `contact.html?pattern=${encodeURIComponent(p.pattern_no + " — " + p.name)}`;
+    const F = LumberMath.toFraction;
     openModal(`
       <div class="modal-grid">
-        <div class="drawing">${p.image ? `<img src="${esc(p.image)}" alt="">` : Profiles.profileSVG(p, { dims: true })}
-          ${p.image ? "" : '<p class="hint" style="text-align:center">Representative drawing — request a full-size profile sheet for exact detail.</p>'}</div>
+        <div>
+          <div class="drawing" id="dDraw"></div>
+          <p class="hint" style="text-align:center" id="dNote"></p>
+        </div>
         <div>
           <div class="pno">${esc(p.pattern_no)}</div>
           <h2>${esc(p.name)}</h2>
@@ -113,15 +117,66 @@
           <table class="spec">
             <tr><th>Category</th><td>${esc(p.category)}</td></tr>
             ${p.style ? `<tr><th>Style</th><td>${esc(p.style)}</td></tr>` : ""}
-            <tr><th>Finished size</th><td>${esc(p.thickness)}" × ${esc(p.width)}"</td></tr>
-            <tr><th>Rough stock</th><td>${(() => { const r = LumberMath.roughThickness(p._t); return r ? r.q + "/4" : "Special order"; })()}</td></tr>
+            <tr><th>Standard size</th><td>${esc(p.thickness)}" × ${esc(p.width)}"</td></tr>
           </table>
+          <fieldset class="custom">
+            <legend>Make it your size</legend>
+            <p class="hint" style="margin-top:0">Any pattern can be run thicker, thinner, wider or narrower — or with a tapered face.</p>
+            <div class="field-row">
+              <div class="field"><label for="cT">Thickness</label><input id="cT" value="${esc(p.thickness)}"></div>
+              <div class="field"><label for="cW">Width</label><input id="cW" value="${esc(p.width)}"></div>
+            </div>
+            <label class="check"><input type="checkbox" id="cTaper"> Tapered (raked) face</label>
+            <div class="field" id="cTopWrap" hidden>
+              <label for="cTop">Thickness at the top edge</label><input id="cTop">
+              <div class="hint">The bottom stays at full thickness, so a chair or vacuum hits the plain bottom before the detailed top. <span id="cAngle"></span></div>
+            </div>
+          </fieldset>
+          <table class="spec"><tr><th>Rough stock needed</th><td id="dRough"></td></tr></table>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a class="btn" href="${quote}">Request a quote</a>
-            <a class="btn ghost" href="${calc}">Estimate lumber</a>
+            <a class="btn" id="dQuote">Request a quote</a>
+            <a class="btn ghost" id="dCalc">Estimate lumber</a>
           </div>
         </div>
       </div>`);
+
+    const el = (id) => document.getElementById(id);
+    if (p.image) {
+      el("dDraw").innerHTML = `<img src="${esc(p.image)}" alt="${esc(p.name)} profile">`;
+    }
+    function update() {
+      const t = LumberMath.parseDim(el("cT").value), w = LumberMath.parseDim(el("cW").value);
+      const ok = t > 0 && w > 0;
+      const tapered = el("cTaper").checked;
+      el("cTopWrap").hidden = !tapered;
+      let top = tapered ? LumberMath.parseDim(el("cTop").value) : NaN;
+      if (tapered && !(top > 0 && top < t)) top = NaN;
+      const custom = ok && (Math.abs(t - p._t) > 1e-6 || Math.abs(w - p._w) > 1e-6 || top > 0);
+      if (!p.image && ok) {
+        el("dDraw").innerHTML = Profiles.profileSVG({ ...p, thickness: t, width: w }, { dims: true, topT: top });
+      }
+      el("dNote").textContent = p.image ? "" : custom
+        ? "Your custom size, drawn to scale. Final detail is confirmed on a profile sheet before the run."
+        : "Representative drawing — request a full-size profile sheet for exact detail.";
+      el("cAngle").textContent = top > 0
+        ? `Face slope ≈ ${(Math.atan((t - top) / w) * 180 / Math.PI).toFixed(1)}° from the wall.` : "";
+      const r = ok ? LumberMath.roughThickness(t) : null;
+      el("dRough").textContent = !ok ? "—" : r ? `${r.q}/4` : "Glue-up or special-order stock";
+      const size = ok ? `${F(t)}" × ${F(w)}"` + (top > 0 ? `, tapered to ${F(top)}" at the top` : "") : "";
+      const label = `${p.pattern_no} — ${p.name}` + (custom ? ` (custom ${size})` : "");
+      el("dQuote").href = `contact.html?pattern=${encodeURIComponent(label)}`;
+      el("dCalc").href = `calculator.html?mode=linear&t=${encodeURIComponent(ok ? F(t) : p.thickness)}&w=${encodeURIComponent(ok ? F(w) : p.width)}&pattern=${encodeURIComponent(p.pattern_no + (custom ? " (custom size)" : ""))}`;
+    }
+    ["cT", "cW", "cTop"].forEach((id) => el(id).addEventListener("input", update));
+    el("cTaper").addEventListener("change", () => {
+      if (el("cTaper").checked && !el("cTop").value) {
+        // Sensible starting point: top edge 3/16" thinner than the bottom.
+        const t = LumberMath.parseDim(el("cT").value);
+        if (t > 0.375) el("cTop").value = F(t - 0.1875);
+      }
+      update();
+    });
+    update();
   }
   $("grid").addEventListener("click", (e) => { const c = e.target.closest("[data-no]"); if (c) showDetail(c.dataset.no); });
   $("grid").addEventListener("keydown", (e) => { if (e.key === "Enter") { const c = e.target.closest("[data-no]"); if (c) showDetail(c.dataset.no); } });

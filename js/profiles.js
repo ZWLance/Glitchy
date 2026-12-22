@@ -101,27 +101,69 @@
   }
 
   /**
-   * profileSVG(pattern, { dims: bool }) → SVG markup string.
+   * Taper (rake) a profile: full thickness T at x = 0, tapering linearly to
+   * topT at x = W, with the back staying flat. Every height is scaled by
+   * f(x) = 1 − (1 − topT/T)·x/W. Line and curve points map exactly; arcs
+   * (beads, coves) keep their radius and just move their endpoints, which is
+   * close enough for a drawing.
+   */
+  function taperPath(d, W, T, topT) {
+    const k = 1 - topT / T;
+    const f = (x, y) => [x, y * (1 - k * x / W)];
+    const toks = d.match(/[MLCAZ]|-?\d*\.?\d+(?:e-?\d+)?/gi);
+    let out = [], cmd = "", nums = [];
+    const flush = () => {
+      if (!cmd) return;
+      if (cmd === "Z") { out.push("Z"); return; }
+      if (cmd === "A") {
+        for (let i = 0; i + 7 <= nums.length; i += 7) {
+          const [rx, ry, rot, la, sw, x, y] = nums.slice(i, i + 7);
+          const [nx, ny] = f(x, y);
+          out.push(`A${rx} ${ry} ${rot} ${la} ${sw} ${nx.toFixed(4)} ${ny.toFixed(4)}`);
+        }
+        return;
+      }
+      const pts = [];
+      for (let i = 0; i + 1 < nums.length; i += 2) pts.push(f(nums[i], nums[i + 1]).map((v) => v.toFixed(4)).join(" "));
+      out.push(cmd + pts.join(" "));
+    };
+    toks.forEach((t) => {
+      if (/^[A-Z]$/i.test(t)) { flush(); cmd = t.toUpperCase(); nums = []; }
+      else nums.push(+t);
+    });
+    flush();
+    return out.join(" ");
+  }
+
+  /**
+   * profileSVG(pattern, { dims: bool, topT: inches }) → SVG markup string.
    * pattern: { category, name, thickness, width } (dimension strings ok).
+   * topT: optional thinner thickness at the top edge for a raked/tapered face.
    */
   function profileSVG(p, opts = {}) {
     const W = LumberMath.parseDim(p.width) || 3, T = LumberMath.parseDim(p.thickness) || 0.75;
+    const topT = opts.topT > 0 && opts.topT < T ? opts.topT : null;
     const pad = Math.max(W, T) * (opts.dims ? 0.16 : 0.08);
     const vbW = W + pad * 2, vbH = Math.max(T + pad * 2, W * 0.32);
     const id = "g" + Math.random().toString(36).slice(2, 8);
-    const d = shapeFor(p, W, T);
+    let d = shapeFor(p, W, T);
+    if (topT) d = taperPath(d, W, T, topT);
     const fs = Math.max(W, T) * 0.055;
+    const F = LumberMath.toFraction;
     // Dimension callouts in normal SVG coords (back of board at y=0, face at y=-T).
-    const sw = fs * 0.08, dy = pad * 0.45, dx = W + pad * 0.3;
+    const sw = fs * 0.08, dy = pad * 0.45, dx = W + pad * 0.3, lx = -pad * 0.3;
+    const vdim = (x, h, label, anchor) => `
+      <line x1="${x}" y1="0" x2="${x}" y2="${-h}"/><line x1="${x - fs * .3}" y1="0" x2="${x + fs * .3}" y2="0"/><line x1="${x - fs * .3}" y1="${-h}" x2="${x + fs * .3}" y2="${-h}"/>
+      <text stroke="none" x="${anchor === "end" ? x - fs * .45 : x + fs * .45}" y="${-h / 2 + fs * .35}" text-anchor="${anchor}">${label}</text>`;
     const dims = opts.dims
       ? `<g font-family="Source Sans 3, sans-serif" font-size="${fs}" fill="#5a3822" stroke="#b5622e" stroke-width="${sw}">
            <line x1="0" y1="${dy}" x2="${W}" y2="${dy}"/><line x1="0" y1="${dy - fs * .3}" x2="0" y2="${dy + fs * .3}"/><line x1="${W}" y1="${dy - fs * .3}" x2="${W}" y2="${dy + fs * .3}"/>
-           <line x1="${dx}" y1="0" x2="${dx}" y2="${-T}"/><line x1="${dx - fs * .3}" y1="0" x2="${dx + fs * .3}" y2="0"/><line x1="${dx - fs * .3}" y1="${-T}" x2="${dx + fs * .3}" y2="${-T}"/>
-           <text stroke="none" x="${W / 2}" y="${dy + fs * 1.15}" text-anchor="middle">${LumberMath.toFraction(W)}"</text>
-           <text stroke="none" x="${dx + fs * .45}" y="${-T / 2 + fs * .35}">${LumberMath.toFraction(T)}"</text>
+           <text stroke="none" x="${W / 2}" y="${dy + fs * 1.15}" text-anchor="middle">${F(W)}"</text>
+           ${topT ? vdim(lx, T, F(T) + '"', "end") + vdim(dx, topT, F(topT) + '"', "start") : vdim(dx, T, F(T) + '"', "start")}
          </g>` : "";
-    const vbX = -pad, vbY = -T - (opts.dims ? pad * 0.6 : (vbH - T) / 2);
-    const vbW2 = opts.dims ? W + pad * 2.6 : vbW, vbH2 = opts.dims ? T + pad * 2.2 : vbH;
+    const leftPad = opts.dims && topT ? pad * 1.6 : pad;
+    const vbX = -leftPad, vbY = -T - (opts.dims ? pad * 0.6 : (vbH - T) / 2);
+    const vbW2 = opts.dims ? W + pad * 1.6 + leftPad : vbW, vbH2 = opts.dims ? T + pad * 2.2 : vbH;
     return `<svg viewBox="${vbX} ${vbY} ${vbW2} ${vbH2}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Profile drawing of ${p.name}">
       <defs><pattern id="${id}" width="${W / 6}" height="${T}" patternUnits="userSpaceOnUse" patternTransform="rotate(2)">
         <rect width="${W / 6}" height="${T}" fill="#e0b47c"/><rect width="${W / 40}" height="${T}" x="${W / 14}" fill="#c9965a"/></pattern></defs>
