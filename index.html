@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fort White Wood Works | Custom Milling, Moulding & Lumber</title>
-  <meta name="description" content="Fort White Wood Works — rough and finished lumber, custom moulding from 2,300+ patterns, paneling, crown, and handcrafted wood projects.">
+  <title>Fort White Custom Wood Works | Custom Milling, Moulding & Lumber</title>
+  <meta name="description" content="Fort White Custom Wood Works — rough and finished lumber, custom moulding from 2,300+ patterns, paneling, crown, and handcrafted wood projects.">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -59,11 +59,11 @@
 <body>
   <div id="site-header"></div>
 
-  <section class="hero" aria-label="Fort White Wood Works">
+  <section class="hero" aria-label="Fort White Custom Wood Works">
     <div class="hero-bg" id="heroBg" role="img" aria-label="A cabin built entirely of wood"></div>
     <div class="marquee" aria-hidden="true"><div class="marquee-track" id="m1"></div></div>
     <div class="marquee reverse small" aria-hidden="true"><div class="marquee-track" id="m2"></div></div>
-    <h1 class="visually-hidden" style="position:absolute;left:-9999px">Fort White Wood Works</h1>
+    <h1 class="visually-hidden" style="position:absolute;left:-9999px">Fort White Custom Wood Works</h1>
     <div class="hero-copy">
       <p>From the log to the finished board — custom milling, moulding, paneling and handcrafted builds.</p>
       <div class="hero-cta">
@@ -87,7 +87,7 @@
       <div>
         <div class="eyebrow">What we do</div>
         <h2>Real wood, milled right here.</h2>
-        <p class="lead">Fort White Wood Works turns rough lumber into finished stock — crown, base, casing, beadboard, barn board, shiplap, tongue &amp; groove paneling and more — and builds the projects that use it.</p>
+        <p class="lead">Fort White Custom Wood Works turns rough lumber into finished stock — crown, base, casing, beadboard, barn board, shiplap, tongue &amp; groove paneling and more — and builds the projects that use it.</p>
         <ul class="feature-list">
           <li>Run any of our 2,300+ moulding patterns at any size — even with a tapered face — or match an existing profile</li>
           <li>Rough and surfaced lumber, slabs and specialty stock in inventory</li>
@@ -121,13 +121,21 @@
     </div>
   </section>
 
+  <section class="section alt" id="family" hidden>
+    <div class="wrap">
+      <div class="eyebrow">Our family of businesses</div>
+      <h2>Part of a family of wood businesses in North Central Florida</h2>
+      <div class="tiles" id="familyTiles"></div>
+    </div>
+  </section>
+
   <div id="site-footer"></div>
 
   <script src="js/config.js"></script>
   <script src="js/site.js"></script>
   <script>
     // Build the marquee strips (content duplicated so the loop is seamless).
-    const big = ["Fort White", "Wood Works", "Fort White", "Wood Works"];
+    const big = ["Fort White", "Custom Wood Works", "Fort White", "Custom Wood Works"];
     const small = ["Rough Lumber", "Custom Moulding", "Crown & Casing", "Beadboard", "Shiplap", "Barn Board", "Tongue & Groove", "Board & Batten", "Mantels", "Cabins", "Handcrafted"];
     const fill = (el, words, outlineOdd) => {
       const html = words.map((w, i) => `<span class="${outlineOdd && i % 2 ? "outline" : ""}">${w}</span>`).join("");
@@ -140,6 +148,13 @@
     const bg = document.getElementById("heroBg");
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       addEventListener("scroll", () => { bg.style.transform = `translateY(${scrollY * 0.3}px)`; }, { passive: true });
+    }
+
+    // Sister businesses from config.js
+    if ((FWWW.C.family || []).length) {
+      document.getElementById("familyTiles").innerHTML = FWWW.C.family.map((b) =>
+        `<a class="tile" href="${FWWW.esc(b.url)}" target="_blank" rel="noopener"><h3>${FWWW.esc(b.name)} ↗</h3><p>${FWWW.esc(b.blurb)}</p></a>`).join("");
+      document.getElementById("family").hidden = false;
     }
 
     // Featured projects from the projects sheet.

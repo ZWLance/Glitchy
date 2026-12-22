@@ -1,4 +1,4 @@
-# Fort White Wood Works — website
+# Fort White Custom Wood Works — website
 
 Plain HTML/CSS/JavaScript with no build step and no server code. It can be hosted free on GitHub Pages, Netlify or Cloudflare Pages.
 
@@ -84,3 +84,7 @@ Repo **Settings → Pages → Deploy from branch** → pick the branch and `/ (r
 - `images/logo.svg`: the full logo (woodsman, moon, "We make it."), taken from fwcww.com and rebuilt as a clean single-path SVG. It's black line art, so the header and footer show it on a cream badge.
 - `icons/favicon.svg` and the PNG/ICO sizes: a simplified mark made from the logo (solid woodsman-and-log silhouette in front of a gold moon), because the line art turns to mush at 16 px. `apple-touch-icon.png` has square corners because iOS rounds them itself.
 - To change the logo, replace `images/logo.svg`. The tab icons need regenerating separately (ask Claude, or drop in new PNGs with the same names).
+
+## Facebook Page kit
+
+`social/facebook/` has a profile picture, a cover photo and `SETUP.md` with step-by-step instructions and all the page text ready to paste. Once the Page exists, put its URL in `social.facebook` in `js/config.js`.

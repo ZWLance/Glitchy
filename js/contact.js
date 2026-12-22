@@ -14,7 +14,7 @@
   // Facebook Page Plugin — only once a real page URL is configured.
   const fb = C.social && C.social.facebook;
   if (C.showFacebookFeed && fb && !/facebook\.com\/?$/.test(fb)) {
-    $("fbFeed").innerHTML = `<iframe title="Fort White Wood Works on Facebook" height="500" loading="lazy"
+    $("fbFeed").innerHTML = `<iframe title="Fort White Custom Wood Works on Facebook" height="500" loading="lazy"
       src="https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(fb)}&tabs=timeline&width=500&height=500&small_header=true&adapt_container_width=true&hide_cover=false"
       allow="encrypted-media"></iframe>`;
   }

@@ -1,21 +1,27 @@
 /*
- * Fort White Wood Works — site configuration
+ * Fort White Custom Wood Works — site configuration
  * ------------------------------------------------------------
  * This is the ONE file to edit for business info, social links,
  * and where the inventory / catalog / project data comes from.
  * Anything left as "" is simply hidden on the site.
  */
 window.FWWW_CONFIG = {
-  businessName: "Fort White Wood Works",
+  businessName: "Fort White Custom Wood Works",
   tagline: "Rough-sawn, milled, and built by hand in North Florida",
 
   // ---- Contact details (shown in footer + Contact page) ----
   phone: "(352) 317-5381",
-  email: "info@fwcww.com",
+  email: "orders@fwcww.com",
   address: "US Highway 27 N, Fort White, FL 32038",
   hours: [
     ["Mon – Sat", "9:30 am – 5:30 pm"],
     ["Sunday", "Closed"],
+  ],
+
+  // ---- Family of businesses (footer + home page). Empty list = hidden. ----
+  family: [
+    { name: "Tom's Cypress", url: "https://tomscypress.com", blurb: "Tables, furniture and cabinetry" },
+    { name: "Lumber By Lance", url: "https://lumberbylance.com", blurb: "Sawmilling, Lucas Mill slabs and kiln drying" },
   ],
 
   // ---- Social media: paste full URLs. Empty = icon hidden. ----

@@ -88,6 +88,10 @@
               ${C.phone ? `<a href="tel:${C.phone.replace(/[^\d+]/g, "")}">${C.phone}</a><br>` : ""}
               ${C.email ? `<a href="mailto:${C.email}">${C.email}</a>` : ""}</p>
           </div>
+          ${(C.family || []).length ? `<div>
+            <h4>Our family of businesses</h4>
+            <p class="family">${C.family.map((b) => `<a href="${b.url}" target="_blank" rel="noopener">${b.name}</a><br><span>${b.blurb}</span>`).join("<br>")}</p>
+          </div>` : ""}
           <div>
             <h4>Explore</h4>
             <p>${NAV.slice(1).map(([h, l]) => `<a href="${h}">${l}</a>`).join("<br>")}</p>

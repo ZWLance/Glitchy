@@ -1,5 +1,5 @@
 /*
- * Lumber math for Fort White Wood Works.
+ * Lumber math for Fort White Custom Wood Works.
  * ------------------------------------------------------------
  * Pure functions, no DOM: used by the calculator page and testable in Node
  * (`node tests/lumber-math.test.js`).
