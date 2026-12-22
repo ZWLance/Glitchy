@@ -10,12 +10,11 @@ window.FWWW_CONFIG = {
   tagline: "Rough-sawn, milled, and built by hand in North Florida",
 
   // ---- Contact details (shown in footer + Contact page) ----
-  phone: "(386) 555-0100",            // TODO: real number
-  email: "info@fortwhitewoodworks.com", // TODO: real address
-  address: "Fort White, Florida",       // TODO: street address if you want it public
+  phone: "(352) 317-5381",
+  email: "info@fwcww.com",
+  address: "US Highway 27 N, Fort White, FL 32038",
   hours: [
-    ["Mon – Fri", "7:00 am – 5:00 pm"],
-    ["Saturday", "By appointment"],
+    ["Mon – Sat", "9:30 am – 5:30 pm"],
     ["Sunday", "Closed"],
   ],
 

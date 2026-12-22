@@ -47,13 +47,7 @@
     el.innerHTML = `
       <header class="site-header">
         <a class="brand" href="index.html">
-          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-            <path d="M24 4 4 20h5v22h30V20h5z" fill="currentColor" opacity=".9"/>
-            <g stroke="var(--cream)" stroke-width="2" opacity=".55">
-              <line x1="9" y1="26" x2="39" y2="26"/><line x1="9" y1="32" x2="39" y2="32"/><line x1="9" y1="38" x2="39" y2="38"/>
-            </g>
-            <rect x="20" y="30" width="8" height="12" fill="var(--cream)" opacity=".9"/>
-          </svg>
+          <span class="brand-badge"><img src="images/logo.svg" alt="" width="53" height="60"></span>
           <span>${C.businessName}</span>
         </a>
         <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
@@ -80,10 +74,13 @@
     el.innerHTML = `
       <footer class="site-footer">
         <div class="footer-grid">
-          <div>
-            <h3>${C.businessName}</h3>
-            <p>${C.tagline}</p>
-            <div class="social">${socialLinks("social-link")}</div>
+          <div class="footer-brand">
+            <span class="brand-badge big"><img src="images/logo.svg" alt="${C.businessName} logo: a woodsman carrying a log. We make it." width="120" height="136"></span>
+            <div>
+              <h3>${C.businessName}</h3>
+              <p>${C.tagline}</p>
+              <div class="social">${socialLinks("social-link")}</div>
+            </div>
           </div>
           <div>
             <h4>Visit / Call</h4>

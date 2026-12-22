@@ -78,3 +78,9 @@ Visitors can adjust allowances under "Shop allowances (advanced)." The defaults 
 ## Deploy (GitHub Pages)
 
 Repo **Settings → Pages → Deploy from branch** → pick the branch and `/ (root)`. A `.nojekyll` file is included.
+
+## Logo and tab icon
+
+- `images/logo.svg`: the full logo (woodsman, moon, "We make it."), taken from fwcww.com and rebuilt as a clean single-path SVG. It's black line art, so the header and footer show it on a cream badge.
+- `icons/favicon.svg` and the PNG/ICO sizes: a simplified mark made from the logo (solid woodsman-and-log silhouette in front of a gold moon), because the line art turns to mush at 16 px. `apple-touch-icon.png` has square corners because iOS rounds them itself.
+- To change the logo, replace `images/logo.svg`. The tab icons need regenerating separately (ask Claude, or drop in new PNGs with the same names).
