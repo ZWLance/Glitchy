@@ -44,7 +44,7 @@ Projects and patterns work the same way. Point `data.projects` or `data.patterns
 `pattern_no, name, category, style, thickness, width, description, image`
 
 - Thickness and width accept `11/16`, `4-5/8` or decimals.
-- Categories are free text, and filter chips are built from whatever's in the sheet. The profile drawing is chosen from keywords in the category (Crown, Base, Casing, Chair Rail, Beadboard, Shiplap, Tongue & Groove, Siding, Quarter Round & Cove, Stop, Handrail, Paneling) plus a few name hints (`cove`, `dutch`, `log`, `drop`, `flush`, `double`).
+- Categories are free text, and filter chips are built from whatever's in the sheet. The profile drawing is chosen from keywords in the category (Crown, Base, Casing, Chair Rail, Beadboard, Barn Board, Shiplap, Tongue & Groove, Siding, Quarter Round & Cove, Stop, Handrail, Paneling) plus a few name hints (`cove`, `dutch`, `log`, `drop`, `flush`, `double`, `skip`, and `shiplap` / `tongue` within Barn Board).
 - Put a scan or photo of the real profile in `image` and it replaces the generated drawing.
 
 The catalog searches, filters and pages through thousands of rows in the browser without trouble.

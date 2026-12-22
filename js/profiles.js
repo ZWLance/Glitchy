@@ -54,6 +54,17 @@
         : `L${r} ${h} L${r} ${T}`;
       return `M0 0 L0 ${h} ${top} L${W} ${T} L${W} ${h} L${W - r} ${h} L${W - r} 0 Z`;
     },
+    // Rough-sawn face: a deterministic wobble along the top stands in for saw marks.
+    rough(W, T, skip = false) {
+      const n = Math.max(24, Math.round(W * 6)), pts = [];
+      for (let i = 0; i <= n; i++) {
+        const x = W * i / n;
+        const wob = Math.sin(i * 2.7) * .5 + Math.sin(i * 1.3 + 1) * .35 + Math.sin(i * 5.1) * .15;
+        const amp = skip && Math.sin(i * .45) > 0 ? 0 : T * .045;
+        pts.push(`L${x.toFixed(3)} ${(T - amp + wob * amp).toFixed(3)}`);
+      }
+      return `M0 0 L0 ${T * .95} ${pts.join(" ")} L${W} 0 Z`;
+    },
     flat(W, T) {
       const e = Math.min(.06, T * .12);
       return `M0 0 L0 ${T - e} L${e} ${T} L${W - e} ${T} L${W} ${T - e} L${W} 0 Z`;
@@ -81,6 +92,11 @@
 
   function shapeFor(p, W, T) {
     const cat = (p.category || "").toLowerCase(), name = (p.name || "").toLowerCase();
+    if (cat.includes("barn")) {
+      if (/shiplap/.test(name)) return SHAPES.shiplap(W, T);
+      if (/tongue|t&g/.test(name)) return SHAPES.tg(W, T, 0, false);
+      return SHAPES.rough(W, T, /skip/.test(name));
+    }
     if (cat.includes("crown")) return SHAPES.crown(W, T);
     if (cat.includes("base")) return SHAPES.base(W, T);
     if (cat.includes("casing")) return SHAPES.casing(W, T);
