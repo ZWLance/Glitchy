@@ -114,15 +114,18 @@
         <details class="settings">
           <summary>Shop allowances (advanced)</summary>
           <p class="hint">These are the defaults we use. Adjust them if your project calls for it.</p>
+          <h4>Rough-stock cleanup</h4>
+          <div class="field-row">
+            <div class="field"><label>Off each face, top &amp; bottom (in.)</label><input data-set="rough.perFace"><div class="hint">Rough lumber: 1/8" minimum. As little as 1/32" on stock that's already flat.</div></div>
+            <div class="field"><label>Off each edge (in.)</label><input data-set="rough.perEdge"><div class="hint">1/4" a side takes out bow and twist. A 4" rough board finishes at 3-1/2".</div></div>
+          </div>
           <h4>Cut list</h4>
           <div class="field-row">
-            <div class="field"><label>Width allowance (in.)</label><input data-set="cutList.widthAllowance"></div>
             <div class="field"><label>Length allowance (in.)</label><input data-set="cutList.lengthAllowance"></div>
             <div class="field"><label>Waste / defect %</label><input data-set="cutList.wastePct"></div>
           </div>
           <h4>Moulder</h4>
           <div class="field-row">
-            <div class="field"><label>Blank width over finished (in.)</label><input data-set="moulder.widthAllowance"></div>
             <div class="field"><label>Rip kerf (in.)</label><input data-set="moulder.ripKerf"></div>
             <div class="field"><label>Waste / defect %</label><input data-set="moulder.wastePct"></div>
             <div class="field"><label>Setup footage (LF)</label><input data-set="moulder.setupLF"></div>
@@ -132,7 +135,7 @@
             <div class="field"><label>Layout / cut-off waste %</label><input data-set="coverage.wastePct"></div>
           </div>
           <h4>Rough → finished thickness</h4>
-          <table class="ref" id="qTable"><thead><tr><th>Rough (quarters)</th><th>Nominal</th><th>Max finished</th></tr></thead><tbody></tbody></table>
+          <table class="ref" id="qTable"><thead><tr><th>Rough (quarters)</th><th>Nominal</th><th>Thickest finished</th></tr></thead><tbody></tbody></table>
           <button class="btn small ghost" id="resetSet" style="margin-top:12px">Reset to defaults</button>
         </details>
       </div>

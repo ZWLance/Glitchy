@@ -21,29 +21,33 @@
   "use strict";
 
   const DEFAULTS = {
-    // Quarter-sawn-stock table: the thickest finished (S2S/S4S) board each
-    // rough thickness reliably yields after flattening and planing.
-    // Roughly: lose ~3/16" on 4/4–6/4, ~1/4" on 8/4 and up.
+    // Rough stock is sold by nominal thickness in quarters (4/4 = 1").
     quarters: [
-      { q: 4,  nominal: 1.0,  maxFinished: 13 / 16 },
-      { q: 5,  nominal: 1.25, maxFinished: 1 + 1 / 16 },
-      { q: 6,  nominal: 1.5,  maxFinished: 1 + 5 / 16 },
-      { q: 8,  nominal: 2.0,  maxFinished: 1 + 3 / 4 },
-      { q: 10, nominal: 2.5,  maxFinished: 2 + 1 / 4 },
-      { q: 12, nominal: 3.0,  maxFinished: 2 + 3 / 4 },
-      { q: 16, nominal: 4.0,  maxFinished: 3 + 3 / 4 },
+      { q: 4,  nominal: 1.0 },
+      { q: 5,  nominal: 1.25 },
+      { q: 6,  nominal: 1.5 },
+      { q: 8,  nominal: 2.0 },
+      { q: 10, nominal: 2.5 },
+      { q: 12, nominal: 3.0 },
+      { q: 16, nominal: 4.0 },
     ],
+
+    // Shop rule for cleaning up rough-sawn stock (bows, twist, cup, saw marks).
+    // The planer and moulder can take as little as 1/32" from stock that is
+    // already flat, but rough lumber gets at least these:
+    rough: {
+      perFace: 1 / 8,        // in. off EACH face, top and bottom → 4/4 finishes at 3/4"
+      perEdge: 1 / 4,        // in. off EACH edge → a 4" rough board finishes at 3-1/2"
+    },
 
     // Furniture / cut-list work
     cutList: {
-      widthAllowance: 0.5,   // in. per piece: jointing + rip cleanup
       lengthAllowance: 2.0,  // in. per piece: end checks, snipe, squaring
       wastePct: 20,          // % on top: defects, grain selection, yield loss
     },
 
-    // Moulder / profiled stock
+    // Moulder / profiled stock (blank width = finished + both edge allowances)
     moulder: {
-      widthAllowance: 0.25,  // in. over finished width the moulder needs to clean up
       ripKerf: 0.125,        // in. per strip when ripping blanks from wide boards
       wastePct: 15,          // % for defects, end trim, snipe
       setupLF: 10,           // LF consumed per run for setup / test pieces
@@ -99,9 +103,16 @@
    * `forceQ` lets the user pick (e.g. use 8/4 for a 1" part to resaw).
    */
   function roughThickness(finishedT, opts = DEFAULTS, forceQ) {
-    const table = opts.quarters;
+    const table = quarterTable(opts);
     if (forceQ) return table.find((r) => r.q === +forceQ) || null;
     return table.find((r) => finishedT <= r.maxFinished + 1e-9) || null;
+  }
+
+  /** Quarter table with the thickest finished size each rough thickness yields:
+   *  nominal − (per-face allowance × 2). */
+  function quarterTable(opts = DEFAULTS) {
+    const off = 2 * opts.rough.perFace;
+    return opts.quarters.map((r) => ({ ...r, maxFinished: r.nominal - off }));
   }
 
   /**
@@ -109,7 +120,7 @@
    * pieces: [{ qty, t, w, l, label? }] finished dimensions in inches.
    */
   function cutListEstimate(pieces, opts = DEFAULTS) {
-    const a = opts.cutList;
+    const a = { ...opts.cutList, ...opts.rough, widthAllowance: 2 * opts.rough.perEdge };
     const rows = pieces.map((p) => {
       const qty = Math.max(0, +p.qty || 0);
       const rough = roughThickness(p.t, opts, p.forceQ);
@@ -143,7 +154,7 @@
    * { t, w, linearFeet } finished profile dimensions in inches.
    */
   function linearEstimate({ t, w, linearFeet, forceQ }, opts = DEFAULTS) {
-    const a = opts.moulder;
+    const a = { ...opts.moulder, ...opts.rough, widthAllowance: 2 * opts.rough.perEdge };
     const rough = roughThickness(t, opts, forceQ);
     const blankW = w + a.widthAllowance;
     const pitch = blankW + a.ripKerf;                 // width of rough board consumed per strip
@@ -176,5 +187,5 @@
   /** Deep copy of DEFAULTS so a page can edit allowances without mutating the originals. */
   function cloneDefaults() { return JSON.parse(JSON.stringify(DEFAULTS)); }
 
-  return { DEFAULTS, cloneDefaults, parseDim, toFraction, round, boardFeet, roughThickness, cutListEstimate, linearEstimate, coverageEstimate };
+  return { DEFAULTS, cloneDefaults, quarterTable, parseDim, toFraction, round, boardFeet, roughThickness, cutListEstimate, linearEstimate, coverageEstimate };
 });

@@ -69,7 +69,9 @@ node tests/lumber-math.test.js
 ```
 
 Three modes:
-1. **Cut list**: finished parts become rough BF. Rough thickness comes from a quarter table, plus width/length allowances and a waste %.
+Shop cleanup rule for rough stock: **1/8" off each face** (so 4/4 finishes at 3/4") and **1/4" off each edge** (a 4" rough board finishes at 3-1/2"). Stock that's already flat can go as low as 1/32"; both values are editable on the page.
+
+1. **Cut list**: finished parts become rough BF. Rough thickness is the thinnest quarter stock that still cleans up, plus edge and length allowances and a waste %.
 2. **Moulding run**: finished profile × linear feet. The blank is finished width plus moulder cleanup plus rip kerf, and setup footage and waste are added on top.
 3. **Wall / ceiling**: square feet ÷ exposed face gives linear feet, then the same moulder math.
 

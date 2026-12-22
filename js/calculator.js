@@ -24,8 +24,9 @@
         opts.quarters.map((r) => `<option value="${r.q}">${r.q}/4 — ${F(r.nominal)}" rough</option>`).join("");
       s.value = v;
     });
-    $("qTable").querySelector("tbody").innerHTML = opts.quarters.map((r, i) =>
-      `<tr><td>${r.q}/4</td><td>${F(r.nominal)}"</td><td><input data-q="${i}" value="${F(r.maxFinished)}" style="width:90px;text-align:center"></td></tr>`).join("");
+    // Thickest finished size follows the per-face cleanup setting.
+    $("qTable").querySelector("tbody").innerHTML = L.quarterTable(opts).map((r) =>
+      `<tr><td>${r.q}/4</td><td>${F(r.nominal)}"</td><td>${F(r.maxFinished)}"</td></tr>`).join("");
   }
 
   // ---------- Cut list rows ----------
@@ -47,13 +48,13 @@
   const getPath = (o, p) => p.split(".").reduce((a, k) => a[k], o);
   const setPath = (o, p, v) => { const ks = p.split("."); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
   function fillSettings() {
-    document.querySelectorAll("[data-set]").forEach((i) => (i.value = getPath(opts, i.dataset.set)));
+    document.querySelectorAll("[data-set]").forEach((i) => (i.value = F(getPath(opts, i.dataset.set))));
     fillQ();
   }
   document.querySelector(".settings").addEventListener("input", (e) => {
     const i = e.target;
     if (i.dataset.set) { const v = L.parseDim(i.value); if (Number.isFinite(v)) setPath(opts, i.dataset.set, v); }
-    if (i.dataset.q) { const v = L.parseDim(i.value); if (Number.isFinite(v)) opts.quarters[+i.dataset.q].maxFinished = v; }
+    if (i.dataset.set && i.dataset.set.startsWith("rough.")) fillQ();
     calc();
   });
   $("resetSet").addEventListener("click", () => { opts = L.cloneDefaults(); fillSettings(); calc(); });
@@ -84,7 +85,7 @@
       ${r.errors.length ? `<div class="warn">Too thick for the quarter table: ${r.errors.map(esc).join(", ")}. These need glue-ups or special-order stock.</div>` : ""}
       <details><summary>Show the math</summary><ol>
         ${r.rows.filter((x) => x.rough).map((x) => `<li><b>${esc(x.label)}</b> ×${x.qty}: ${F(x.t)}" finished → <b>${x.rough.q}/4</b> rough (${F(x.rough.nominal)}").
-          ${F(x.w)}" + ${F(a.widthAllowance)}" = ${F(x.roughW)}" wide, ${F(x.l)}" + ${F(a.lengthAllowance)}" = ${F(x.roughL)}" long.
+          ${F(x.w)}" + ${F(a.perEdge)}" each edge = ${F(x.roughW)}" wide, ${F(x.l)}" + ${F(a.lengthAllowance)}" = ${F(x.roughL)}" long.
           ${F(x.rough.nominal)} × ${F(x.roughW)} × ${F(x.roughL)} ÷ 144 × ${x.qty} = ${R(x.roughBF, 2)} BF</li>`).join("")}
         <li>Sum ${R(r.netRoughBF, 2)} BF × (1 + ${a.wastePct}% waste) = <b>${R(r.totalRoughBF, 2)} BF</b></li>
       </ol><p>Rough lumber is billed on nominal thickness: 4/4 counts as 1" even if it's sawn heavy.</p></details>`);
@@ -108,8 +109,8 @@
         <p>Random-width rough stock rarely rips evenly — the BF figure assumes average waste from edges.</p></details>
       <details><summary>Show the math</summary><ol>
         ${lead}
-        <li>Finished ${F(r.blankW - a.widthAllowance)}" + ${F(a.widthAllowance)}" moulder cleanup = <b>${F(r.blankW)}"</b> blank; + ${F(a.ripKerf)}" kerf = ${F(r.pitch)}" of board width per strip.</li>
-        <li>Thickness → <b>${r.rough.q}/4</b> rough (max ${F(r.rough.maxFinished)}" finished).</li>
+        <li>Finished ${F(r.blankW - a.widthAllowance)}" + ${F(a.perEdge)}" each edge = <b>${F(r.blankW)}"</b> blank; + ${F(a.ripKerf)}" kerf = ${F(r.pitch)}" of board width per strip.</li>
+        <li>Thickness: ${F(r.rough.nominal)}" rough − ${F(r.allowances.perFace)}" each face → up to ${F(r.rough.maxFinished)}" finished, so <b>${r.rough.q}/4</b>.</li>
         <li>Footage × (1 + ${a.wastePct}%) + ${a.setupLF} LF setup = ${R(r.runLF, 1)} LF.</li>
         <li>${F(r.rough.nominal)}" × ${F(r.pitch)}" × 12" ÷ 144 = ${R(r.bfPerLF, 4)} BF per LF.</li>
         <li>${R(r.runLF, 1)} LF × ${R(r.bfPerLF, 4)} = <b>${R(r.totalRoughBF, 1)} BF</b></li>
