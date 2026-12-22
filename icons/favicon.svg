@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Fort White Wood Works tab icon: log cabin on walnut -->
+  <rect width="64" height="64" rx="14" fill="#3b2416"/>
+  <path d="M32 9 7 29h6v25h38V29h6z" fill="#e9c98f"/>
+  <path d="M13 35h38M13 41h38M13 47h38" stroke="#b5622e" stroke-width="3"/>
+  <rect x="27" y="38" width="10" height="16" fill="#3b2416"/>
+  <path d="M32 9 7 29h6L32 14l19 15h6z" fill="#d27c3f"/>
+</svg>
