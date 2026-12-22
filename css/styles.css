@@ -208,3 +208,11 @@ a.tile:hover h3, a.tile:hover .num { color: var(--hover); }
 .step::before { counter-increment: step; content: counter(step); font: 400 1.8rem var(--display); color: var(--cedar); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Similar patterns (catalog detail + pattern check) */
+.similar-wrap { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+.similar-wrap h3 { margin: 0 0 6px; }
+.similar { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 10px; }
+.similar li { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; }
+.overlay { width: 100%; height: auto; background: var(--cream); border: 1px solid var(--line); border-radius: 6px; }
+.similar-wrap .chips { display: flex; flex-wrap: wrap; gap: 6px; }

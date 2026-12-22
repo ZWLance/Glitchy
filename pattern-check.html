@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pattern Check | Fort White Custom Wood Works</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#3b2416">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 8px; }
+    .stats b { font: 700 1.6rem var(--slab); color: var(--cedar); display: block; }
+    .pairs { width: 100%; border-collapse: collapse; margin: 8px 0 28px; }
+    .pairs th, .pairs td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .pairs th { color: var(--muted); font-size: .9rem; }
+    .pairs td:first-child { width: 150px; }
+    .pairs .overlay { width: 140px; }
+    .pct { font: 700 1.2rem var(--slab); }
+    .tier-same { color: #8a1c1c; } .tier-very { color: var(--cedar); } .tier-related { color: var(--muted); }
+    .nos a { margin-right: 6px; white-space: nowrap; }
+    .newcheck { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+    .newcheck textarea { width: 100%; min-height: 110px; font: .85rem ui-monospace, monospace; }
+    .verdict { font: 700 1.15rem var(--slab); margin: 14px 0 6px; }
+    .table-scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="wrap">
+      <div class="eyebrow" style="color:var(--pine)">Shop tool</div>
+      <h1>Pattern Check</h1>
+      <p class="lead">Every traced profile compared against every other, to catch the same pattern listed twice under different numbers, and a quick check for a new pattern before it goes in the catalog.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:20px">
+    <div class="wrap">
+      <h2>Check a new pattern</h2>
+      <div class="newcheck">
+        <p class="hint" style="margin-top:0">Choose an SVG of the traced profile, or paste SVG markup or a list of points (<code>x,y x,y …</code>). Any orientation and any size is fine: the back is found and laid flat automatically, and thickness and width are scaled out because any pattern can be run at any size.</p>
+        <div class="field"><label for="nFile">Profile SVG</label><input id="nFile" type="file" accept=".svg,image/svg+xml"></div>
+        <div class="field"><label for="nText">…or paste it here</label><textarea id="nText" placeholder='<svg>…<polygon points="…"/></svg>'></textarea></div>
+        <button class="btn" id="nGo" type="button">Check against the catalog</button>
+        <div id="nOut"></div>
+      </div>
+
+      <h2 style="margin-top:36px">Catalog report</h2>
+      <div class="stats" id="stats"><span class="hint">Comparing…</span></div>
+      <div id="report"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/lumber-math.js"></script>
+  <script src="js/profile-match.js"></script>
+  <script src="js/profiles.js"></script>
+  <script src="js/pattern-check.js"></script>
+</body>
+</html>

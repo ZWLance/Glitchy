@@ -6,6 +6,11 @@
  *
  * Geometry is in inches: x runs across the width (0 → W), y is height above
  * the flat back (0 → T). The SVG is drawn face-up, true to scale.
+ *
+ * A pattern with a `profile` column (an SVG file in /profiles holding the
+ * traced outline as a <polygon> or <path>) is drawn from that outline
+ * instead, scaled to whatever size is asked for. The same outline feeds the
+ * similar-pattern check (js/profile-match.js).
  */
 (function () {
   const P = (pts) => pts.map((p, i) => (typeof p === "string" ? p : (i ? "L" : "M") + p[0].toFixed(3) + " " + p[1].toFixed(3))).join(" ");
@@ -162,7 +167,7 @@
     const pad = Math.max(W, T) * (opts.dims ? 0.16 : 0.08);
     const vbW = W + pad * 2, vbH = Math.max(T + pad * 2, W * 0.32);
     const id = "g" + Math.random().toString(36).slice(2, 8);
-    let d = shapeFor(p, W, T);
+    let d = opts.outline ? outlinePath(opts.outline, W, T) : shapeFor(p, W, T);
     if (topT) d = taperPath(d, W, T, topT);
     const fs = Math.max(W, T) * 0.055;
     const F = LumberMath.toFraction;
@@ -190,5 +195,73 @@
     </svg>`;
   }
 
-  window.Profiles = { profileSVG };
+  // ---- Traced outlines ------------------------------------------------
+
+  /** Points [[x, y], …] (y up) from SVG markup or a plain "x,y x,y …" list. */
+  function parseOutline(text) {
+    text = String(text || "").trim();
+    let pts = [];
+    if (!text.startsWith("<")) {
+      const nums = text.match(/-?\d*\.?\d+(?:e-?\d+)?/gi) || [];
+      for (let i = 0; i + 1 < nums.length; i += 2) pts.push([+nums[i], -nums[i + 1]]);
+      return pts.length >= 3 ? pts : null;
+    }
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+    const poly = doc.querySelector("polygon, polyline");
+    const path = doc.querySelector("path");
+    if (poly) {
+      const nums = (poly.getAttribute("points") || "").match(/-?\d*\.?\d+(?:e-?\d+)?/gi) || [];
+      for (let i = 0; i + 1 < nums.length; i += 2) pts.push([+nums[i], -nums[i + 1]]);
+    } else if (path) {
+      // Sample the path in a live (hidden) SVG so curves and arcs follow exactly.
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("style", "position:absolute;width:0;height:0;overflow:hidden");
+      const el = document.createElementNS(ns, "path");
+      el.setAttribute("d", path.getAttribute("d"));
+      svg.appendChild(el); document.body.appendChild(svg);
+      const L = el.getTotalLength(), N = 400;
+      for (let i = 0; i < N; i++) { const q = el.getPointAtLength((i / N) * L); pts.push([q.x, -q.y]); }
+      svg.remove();
+    }
+    return pts.length >= 3 ? pts : null;
+  }
+
+  /** Lay back-down and scale into a unit box (0–1 across, 0–1 up). */
+  function normalizeOutline(pts) {
+    const o = ProfileMatch.orient(pts);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    o.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    return o.map(([x, y]) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)]);
+  }
+
+  const cache = {};
+  /** Load /profiles/*.svg once → { outline (unit box), fp } or null. */
+  function loadOutline(url) {
+    if (!cache[url]) {
+      cache[url] = fetch(url).then((r) => (r.ok ? r.text() : null)).then((t) => {
+        const pts = t && parseOutline(t);
+        if (!pts) return null;
+        const outline = normalizeOutline(pts);
+        return { outline, fp: ProfileMatch.fingerprint(outline, { orient: false }) };
+      }).catch(() => null);
+    }
+    return cache[url];
+  }
+
+  function outlinePath(unit, W, T) {
+    return unit.map(([x, y], i) => (i ? "L" : "M") + (x * W).toFixed(4) + " " + (y * T).toFixed(4)).join(" ") + " Z";
+  }
+
+  /** Two unit outlines on top of each other, for comparing by eye. */
+  function overlaySVG(a, b, mirrorB) {
+    const w = 160, h = 90, pad = 6;
+    const pts = (u, flip) => u.map(([x, y]) => `${(pad + (flip ? 1 - x : x) * (w - 2 * pad)).toFixed(1)},${(h - pad - y * (h - 2 * pad)).toFixed(1)}`).join(" ");
+    return `<svg class="overlay" viewBox="0 0 ${w} ${h}" role="img" aria-label="Both profiles overlaid">
+      <polygon points="${pts(a)}" fill="#b5622e33" stroke="#b5622e" stroke-width="1.4" stroke-linejoin="round"/>
+      <polygon points="${pts(b, mirrorB)}" fill="none" stroke="#0a1f44" stroke-width="1.4" stroke-dasharray="4 2" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  window.Profiles = { profileSVG, parseOutline, normalizeOutline, loadOutline, overlaySVG };
 })();

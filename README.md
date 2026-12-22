@@ -11,6 +11,7 @@ Plain HTML/CSS/JavaScript with no build step and no server code. It can be hoste
 | Pattern Catalog (2,300+) | `catalog.html` | `data/patterns.csv` |
 | Lumber Calculator | `calculator.html` | `js/lumber-math.js` |
 | Contact | `contact.html` | `js/config.js` |
+| Pattern Check (shop tool, not in the menu) | `pattern-check.html` | `data/patterns.csv` + `profiles/*.svg` |
 
 **Business info, phone, email, hours, social links and data sources all live in `js/config.js`.** Edit that file first.
 
@@ -39,13 +40,30 @@ Projects and patterns work the same way. Point `data.projects` or `data.patterns
 
 ## Loading the full pattern catalog
 
-`data/patterns.csv` currently holds **32 sample patterns** to show the layout. To load all 2,300, fill in a spreadsheet with these columns and save or publish it as CSV:
+`data/patterns.csv` currently holds **50 patterns**: 36 placeholders to show the layout, plus 14 real ones (L-WM163, 164, 166, the six L-WM4048 crown sizes and the five L-WM70 crown sizes) with traced profiles. To load all 2,300, fill in a spreadsheet with these columns and save or publish it as CSV:
 
-`pattern_no, name, category, style, thickness, width, description, image`
+`pattern_no, name, category, style, thickness, width, description, image, profile`
 
 - Thickness and width accept `11/16`, `4-5/8` or decimals.
 - Categories are free text, and filter chips are built from whatever's in the sheet. The profile drawing is chosen from keywords in the category (Crown, Base, Casing, Chair Rail, Beadboard, Barn Board, Shiplap, Tongue & Groove, Siding, Quarter Round & Cove, Stop, Handrail, Paneling) plus a few name hints (`cove`, `dutch`, `log`, `drop`, `flush`, `double`, `skip`, and `shiplap` / `tongue` within Barn Board).
 - Put a scan or photo of the real profile in `image` and it replaces the generated drawing.
+- Put a **traced outline** in `profile` (a path like `profiles/wm-163.svg`) and the pattern is drawn from it, to scale at any custom size, and joins the similar-pattern check below. Several sizes of one pattern point at the same file.
+
+### Traced profiles and the duplicate check
+
+A profile file is a plain SVG holding one `<polygon>`, `<polyline>` or `<path>` around the cross-section: exported from CAD, traced over a scan, or drawn by hand. Orientation and scale don't matter. The longest straight edge is taken as the back and laid flat, and thickness and width are scaled out, since any pattern can be run at any size.
+
+Each profile is reduced to a fingerprint: the face height at 96 points across, the back at 96, and each edge at 32. Every pair is compared, mirror images included, since a reversed profile is the same knife. (`js/profile-match.js`, tests in `tests/profile-match.test.js`.)
+
+| Score | Means | Tuned on the shop's own profiles |
+|---|---|---|
+| 86% and up | **Same profile**: probably already in the catalog | Same pattern traced twice to ±1/64″ scores 88–93% |
+| 75–86% | **Very similar**: compare the overlay by eye | A sloppy ±1/32″ re-trace lands here |
+| 60–75% | **Related**: different profile, same family | WM-163 vs WM-164 base caps: 74% |
+
+- **In the catalog**, each pattern's detail view lists its other sizes and its closest profiles.
+- **`pattern-check.html`** (not in the menu, and hidden from search engines) compares every traced profile against every other and lists possible duplicates. It also takes a new pattern's SVG or pasted points and says whether it's already in the catalog. All 2,300 patterns (2.6 million pairs) take about a second.
+- Patterns without a `profile` aren't compared. Their drawings are generic placeholders by category, and every crown would match every other crown.
 
 The catalog searches, filters and pages through thousands of rows in the browser without trouble.
 

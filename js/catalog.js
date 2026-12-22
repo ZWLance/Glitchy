@@ -55,9 +55,41 @@
       .sort(sorters[state.sort]);
   }
 
+  // Traced outlines (profile column) load in the background; cards redraw
+  // from them when ready, and they feed the "Similar patterns" check.
+  const traced = all.filter((p) => p.profile);
+  const outlinesReady = Promise.all(traced.map(async (p) => {
+    const o = await Profiles.loadOutline(p.profile);
+    if (o) { p._ol = o.outline; p._fp = o.fp; }
+  }));
+
   const media = (p) => p.image
     ? `<img src="${esc(p.image)}" alt="${esc(p.name)} profile" loading="lazy">`
-    : Profiles.profileSVG(p);
+    : Profiles.profileSVG(p, { outline: p._ol });
+
+  // Similar patterns for one pattern: other sizes cut from the same traced
+  // profile, then the closest other profiles by shape.
+  function similarHTML(p) {
+    if (!p._fp) {
+      return `<p class="hint">No traced profile is on file for this pattern yet, so it can't be compared by shape.</p>`;
+    }
+    const link = (x) => `<button type="button" class="chip" data-goto="${esc(x.pattern_no)}">${esc(x.pattern_no)} <span class="count">${esc(x.thickness)}" × ${esc(x.width)}"</span></button>`;
+    const sizes = all.filter((x) => x !== p && x.profile === p.profile);
+    const byFile = {};
+    all.forEach((x) => { if (x._fp && x.profile !== p.profile) (byFile[x.profile] = byFile[x.profile] || []).push(x); });
+    const items = Object.entries(byFile).map(([id, rows]) => ({ id, fp: rows[0]._fp, rows }));
+    const ranked = ProfileMatch.rank(p._fp, items, { limit: 5, minSimilarity: 60 });
+    let html = "";
+    if (sizes.length) html += `<p><strong>Same profile, other sizes</strong></p><div class="chips">${sizes.map(link).join("")}</div>`;
+    html += ranked.length
+      ? `<p><strong>Similar profiles</strong></p><ul class="similar">${ranked.map((r) => {
+          const rows = items.find((i) => i.id === r.id).rows;
+          return `<li>${Profiles.overlaySVG(p._ol, rows[0]._ol, r.mirrored)}
+            <div><b>${Math.round(r.similarity)}%</b> ${esc(r.tier.label.toLowerCase())}<br>${rows.map(link).join(" ")}</div></li>`;
+        }).join("")}</ul><p class="hint">Solid: this pattern. Dashed: the other one, stretched to the same box.</p>`
+      : `<p class="hint">No other traced profile is close to this shape.</p>`;
+    return html;
+  }
 
   function render() {
     const list = filtered();
@@ -137,6 +169,7 @@
             <a class="btn" id="dQuote">Request a quote</a>
             <a class="btn ghost" id="dCalc">Estimate lumber</a>
           </div>
+          <section class="similar-wrap" id="dSimilar"><h3>Similar patterns</h3><p class="hint">Checking…</p></section>
         </div>
       </div>`);
 
@@ -153,10 +186,11 @@
       if (tapered && !(top > 0 && top < t)) top = NaN;
       const custom = ok && (Math.abs(t - p._t) > 1e-6 || Math.abs(w - p._w) > 1e-6 || top > 0);
       if (!p.image && ok) {
-        el("dDraw").innerHTML = Profiles.profileSVG({ ...p, thickness: t, width: w }, { dims: true, topT: top });
+        el("dDraw").innerHTML = Profiles.profileSVG({ ...p, thickness: t, width: w }, { dims: true, topT: top, outline: p._ol });
       }
       el("dNote").textContent = p.image ? "" : custom
         ? "Your custom size, drawn to scale. Final detail is confirmed on a profile sheet before the run."
+        : p._ol ? "Drawn from our traced profile, to scale."
         : "Representative drawing — request a full-size profile sheet for exact detail.";
       el("cAngle").textContent = top > 0
         ? `Face slope ≈ ${(Math.atan((t - top) / w) * 180 / Math.PI).toFixed(1)}° from the wall.` : "";
@@ -177,6 +211,12 @@
       update();
     });
     update();
+    outlinesReady.then(() => {
+      const box = el("dSimilar"); if (!box) return;
+      box.innerHTML = `<h3>Similar patterns</h3>` + similarHTML(p);
+      box.addEventListener("click", (e) => { const b = e.target.closest("[data-goto]"); if (b) showDetail(b.dataset.goto); });
+      update();
+    });
   }
   $("grid").addEventListener("click", (e) => { const c = e.target.closest("[data-no]"); if (c) showDetail(c.dataset.no); });
   $("grid").addEventListener("keydown", (e) => { if (e.key === "Enter") { const c = e.target.closest("[data-no]"); if (c) showDetail(c.dataset.no); } });
@@ -194,4 +234,5 @@
 
   renderChips();
   render();
+  outlinesReady.then(render);
 })();
