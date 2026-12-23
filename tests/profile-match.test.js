@@ -27,6 +27,12 @@ t("mirrored drawing is the same profile", () => {
 
 // Re-trace: every point moved at random by up to ±tol inches (real size from the fixture).
 const L = require("../js/lumber-math.js");
+function retraceRaw(p, tol) {
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 2;
+  const q = pts(p), xs = M.orient(q).map((v) => v[0]);
+  const unitsPerInch = (Math.max(...xs) - Math.min(...xs)) / L.parseDim(p.size.split(" x ")[1]);
+  return q.map(([x, y]) => [x + rnd() * tol * unitsPerInch, y + rnd() * tol * unitsPerInch]);
+}
 function retrace(p, tol) {
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 2;
   const q = pts(p), xs = M.orient(q).map((v) => v[0]);
@@ -74,6 +80,24 @@ t("rank puts the true match first", () => {
   const items = real.map((p) => ({ id: p.id, fp: fp[p.id] }));
   const q = M.fingerprint(pts(real[2]).map(([x, y]) => [y, x]));   // WM-166, drawn lying down
   assert.strictEqual(M.rank(q, items, { minSimilarity: 0 })[0].id, "WM-166");
+});
+
+// ---- Knife edges ----
+const edge = Object.fromEntries(real.map((p) => [p.id, M.edgeFingerprint(pts(p))]));
+
+t("edge: same pattern traced twice (±1/64 in.) reads as Same", () => {
+  for (const p of real) {
+    const e = M.edgeFingerprint(retraceRaw(p, 1 / 64));
+    const c = M.compareEdge(edge[p.id], e);
+    assert.ok(c.similarity >= 86, p.id + " got " + c.similarity.toFixed(1));
+  }
+});
+
+t("edge: different patterns never read as Same", () => {
+  for (let i = 0; i < real.length; i++) for (let j = i + 1; j < real.length; j++) {
+    const s = M.compareEdge(edge[real[i].id], edge[real[j].id]).similarity;
+    assert.ok(s < 86, `${real[i].id} vs ${real[j].id} = ${s.toFixed(1)}`);
+  }
 });
 
 t("2,300 patterns compare in a reasonable time", () => {

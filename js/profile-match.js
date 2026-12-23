@@ -57,38 +57,95 @@
   }
 
   /**
-   * Lay the profile on its back: the longest straight run of the outline
-   * (the flat back that rides the moulder bed) is rotated to horizontal and
-   * put at the bottom. Works the same whether a drawing shows the piece flat,
-   * standing up, or sprung like installed crown. Nearly collinear segments
-   * (within 3 degrees) are merged, so a back traced as many points still
-   * counts as one edge.
+   * Straight runs of an outline: stretches where every point stays within
+   * `tol` of the line joining the run's ends. Measured this way a traced
+   * staircase of pixels along a straight back still counts as one edge.
    */
-  function orient(pts) {
-    const n = pts.length;
-    let best = { len: 0, a: 0, ang: 0 };
+  function straightRuns(pts, tol) {
+    const n = pts.length, runs = [];
     let i = 0;
     while (i < n) {
-      const a = pts[i];
-      let j = i + 1, len = 0, ang = null;
-      for (; j <= n; j++) {
-        const b = pts[j % n], c = pts[(j - 1) % n];
-        const seg = Math.atan2(b[1] - c[1], b[0] - c[0]);
-        if (ang === null) ang = seg;
-        else if (Math.abs(Math.atan2(Math.sin(seg - ang), Math.cos(seg - ang))) > 0.05) break;
-        len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let j = i + 1;
+      // Grow the run while all points between stay close to the chord.
+      for (; j - i < n; j++) {
+        const A = pts[i], B = pts[(j + 1) % n];
+        const L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1e-12;
+        let ok = true;
+        for (let k = i + 1; k <= j; k++) {
+          const P = pts[k % n];
+          if (Math.abs((B[0] - A[0]) * (A[1] - P[1]) - (A[0] - P[0]) * (B[1] - A[1])) / L > tol) { ok = false; break; }
+        }
+        if (!ok) break;
       }
-      const e = pts[(j - 1) % n];
-      if (len > best.len) best = { len, a: i, ang: Math.atan2(e[1] - a[1], e[0] - a[0]) };
-      i = Math.max(i + 1, j - 1);
+      const A = pts[i], B = pts[j % n];
+      runs.push({ a: i, b: j % n, len: Math.hypot(B[0] - A[0], B[1] - A[1]), ang: fitAngle(pts, i, j, Math.atan2(B[1] - A[1], B[0] - A[0])) });
+      i = j;
     }
-    const c = Math.cos(-best.ang), sn = Math.sin(-best.ang);
+    return runs;
+  }
+
+  // Direction of the best-fit line through points i..j (least squares), so a
+  // long back's angle comes from all of it rather than its two rounded ends.
+  // Keeps the end-to-end direction so the run still points the same way.
+  function fitAngle(pts, i, j, chordAng) {
+    const n = pts.length, m = j - i + 1;
+    if (m < 4) return chordAng;
+    let sx = 0, sy = 0;
+    for (let k = i; k <= j; k++) { sx += pts[k % n][0]; sy += pts[k % n][1]; }
+    const mx = sx / m, my = sy / m;
+    let sxx = 0, syy = 0, sxy = 0;
+    for (let k = i; k <= j; k++) { const dx = pts[k % n][0] - mx, dy = pts[k % n][1] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+    let a = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+    if (Math.cos(a - chordAng) < 0) a += Math.PI;
+    return a;
+  }
+
+  // Rotate so the given run is horizontal at the bottom, profile above it.
+  function layOn(pts, run) {
+    const c = Math.cos(-run.ang), sn = Math.sin(-run.ang);
     let out = pts.map(([x, y]) => [x * c - y * sn, x * sn + y * c]);
-    // The back must be the bottom edge: if it ended up along the top of the
-    // bounding box, turn the profile over.
-    const bb = bbox(out), backY = out[best.a][1];
+    const bb = bbox(out), backY = out[run.a][1];
     if (backY - bb.y0 > bb.y1 - backY) out = out.map(([x, y]) => [x, -y]);
     return out;
+  }
+
+  const tolFor = (pts) => { const bb = bbox(pts); return Math.hypot(bb.w, bb.h) * 0.004; };
+
+  /**
+   * Lay a moulding profile on its back: the longest straight run of the
+   * outline (the flat back that rides the moulder bed) goes horizontal at the
+   * bottom. Works the same whether a drawing shows the piece flat, standing
+   * up, or sprung like installed crown.
+   */
+  function orient(pts) {
+    const runs = straightRuns(pts, tolFor(pts));
+    return layOn(pts, runs.reduce((m, r) => (r.len > m.len ? r : m), runs[0]));
+  }
+
+  /**
+   * Lay a knife on its back. A knife's back isn't always its longest edge (a
+   * narrow knife is taller than it is wide), so the shape of the blank is
+   * used instead: a side edge has the other straight side running parallel
+   * to it across the knife, but the back has the profiled cutting edge
+   * across from it. The back is the long straight edge with the least
+   * straight, parallel edge facing it.
+   */
+  function orientKnife(pts) {
+    const runs = straightRuns(pts, tolFor(pts));
+    const longest = Math.max(...runs.map((r) => r.len));
+    const cands = runs.filter((r) => r.len >= longest * 0.3);
+    let best = null;
+    for (const r of cands) {
+      let facing = 0;
+      for (const q of runs) {
+        if (q === r) continue;
+        const d = Math.abs(Math.atan2(Math.sin(q.ang - r.ang - Math.PI), Math.cos(q.ang - r.ang - Math.PI)));
+        if (d < 0.1) facing += q.len;            // within ~6 degrees of parallel, running the other way
+      }
+      const score = r.len * (1 - Math.min(1, facing / r.len));
+      if (!best || score > best.score) best = { score, r };
+    }
+    return layOn(pts, best.r);
   }
 
   /**
@@ -147,6 +204,88 @@
     return { similarity, mirrored: d2 < d1 - 1e-9, tier: tierFor(similarity), aspectRatio: a.aspect / b.aspect };
   }
 
+  // ---- Knife edges ----------------------------------------------------------
+  //
+  // A moulder knife's cutting edge is the moulding face turned upside down:
+  // where the knife reaches farthest, the moulding is lowest. The knife's body
+  // height changes every time it's reground, so only the edge is compared:
+  // its height across the width, scaled to its own depth (0 = shallowest
+  // point, 1 = deepest). Knife-to-knife compares edges as they are;
+  // knife-to-catalog turns the knife edge over first (invert).
+
+  /** Edge fingerprint of an outline (knife, or a moulding's face). */
+  function edgeFingerprint(pts, { orient: doOrient = true, knife = false, invert = false } = {}) {
+    if (!pts || pts.length < 3) return null;
+    if (knife) pts = orientKnife(pts);
+    else if (doOrient) pts = orient(pts);
+    const bb = bbox(pts);
+    if (!(bb.w > 0 && bb.h > 0)) return null;
+    // Sample from 2% to 98% across: right at the ends a knife's sides lean a
+    // hair and carry side clearance, which says nothing about the pattern.
+    const e = new Float64Array(NX), M0 = 0.02;
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < NX; i++) {
+      const c = crossings(pts, bb.x0 + (M0 + ((i + 0.5) / NX) * (1 - 2 * M0)) * bb.w, 0);
+      e[i] = c.length ? Math.max(...c) : bb.y0;
+      lo = Math.min(lo, e[i]); hi = Math.max(hi, e[i]);
+    }
+    const depth = hi - lo;
+    if (!(depth > bb.h * 1e-3)) return null;
+    // Scale by the edge's own average and spread (not its single highest and
+    // lowest points), so one stray point on a shallow edge can't rescale the
+    // whole thing.
+    let mean = 0; for (let i = 0; i < NX; i++) mean += e[i]; mean /= NX;
+    let sd = 0; for (let i = 0; i < NX; i++) sd += (e[i] - mean) ** 2; sd = Math.sqrt(sd / NX);
+    for (let i = 0; i < NX; i++) e[i] = (invert ? mean - e[i] : e[i] - mean) / sd;
+    // Up to 1 degree of tilt across the width, in these units (see compareEdge).
+    const tilt = (bb.w * Math.tan(Math.PI / 180)) / sd;
+    return { edge: e, width: bb.w, depth, height: bb.h, tilt };
+  }
+
+  // Tuned like TIERS: an edge traced twice to ±1/64" scores 86+, ±1/32" ~75+,
+  // and the WM-163 / WM-164 base-cap edges ~67 (related, not the same).
+  // Tuned on the shop's profiles and on simulated scans. Distances are in
+  // units of the edge's own spread. A ±1/64" re-trace comes out at 0.04-0.13
+  // (the shallow WM-4048 crown is the 0.13: 1/64" is a tenth of its relief);
+  // the closest two different patterns, WM-163 / WM-164, at 0.18. So a
+  // re-trace scores 86+ (same) and those two ~80 (very similar: shown, not
+  // merged).
+  const EDGE_SCALE = 0.92;
+  const TX = Array.from({ length: NX }, (_, i) => (i + 0.5) / NX - 0.5);
+  const TT = TX.reduce((s, t) => s + t * t, 0);
+
+  // RMS difference after taking out up to `maxTilt` of straight-line slope:
+  // a profile drawn or scanned a fraction of a degree off square is the same.
+  function edgeDist(a, b, maxTilt) {
+    let sd = 0;
+    for (let i = 0; i < NX; i++) sd += (a[i] - b[i]) * TX[i];
+    const k = Math.max(-maxTilt, Math.min(maxTilt, sd / TT));
+    let s = 0;
+    for (let i = 0; i < NX; i++) { const d = a[i] - b[i] - k * TX[i]; s += d * d; }
+    return Math.sqrt(s / NX);
+  }
+
+  /** Compare two edge fingerprints → { similarity, mirrored, tier, widthRatio }. */
+  function compareEdge(a, b, minSimilarity = 0) {
+    if (!b._r) b._r = b.edge.slice().reverse();
+    const tilt = Math.min(a.tilt || 0, b.tilt || 0);
+    const d1 = edgeDist(a.edge, b.edge, tilt), d2 = edgeDist(a.edge, b._r, tilt), d = Math.min(d1, d2);
+    let similarity = Math.max(0, Math.min(100, 100 * (1 - d / EDGE_SCALE)));
+    if (similarity < minSimilarity) similarity = 0;
+    return { similarity, mirrored: d2 < d1 - 1e-9, tier: tierFor(similarity), widthRatio: a.width / b.width };
+  }
+
+  /** Best edge matches among items [{ id, ef }]. */
+  function rankEdges(ef, items, { limit = 10, minSimilarity = 60 } = {}) {
+    const out = [];
+    for (const it of items) {
+      if (!it.ef) continue;
+      const c = compareEdge(ef, it.ef, minSimilarity);
+      if (c.similarity >= minSimilarity) out.push({ id: it.id, ...c });
+    }
+    return out.sort((x, y) => y.similarity - x.similarity).slice(0, limit);
+  }
+
   function tierFor(s) { return TIERS.find((t) => s >= t.min) || null; }
 
   /** Best matches for one fingerprint among items [{ id, fp }]. */
@@ -187,5 +326,5 @@
     };
   }
 
-  return { fingerprint, orient, compare, rank, findDuplicates, mirror, tierFor, TIERS };
+  return { fingerprint, edgeFingerprint, compareEdge, rankEdges, orient, orientKnife, compare, rank, findDuplicates, mirror, tierFor, TIERS };
 });
