@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="8.5in" height="11in" viewBox="0 0 8.5 11">
+  <rect width="8.5" height="11" fill="#fff"/>
+  <rect x="0.525" y="0.525" width="0.75" height="0.75" fill="#000"/><rect x="7.225" y="0.525" width="0.75" height="0.75" fill="#000"/><rect x="7.225" y="9.725" width="0.75" height="0.75" fill="#000"/><rect x="0.525" y="9.725" width="0.75" height="0.75" fill="#000"/>
+  <g font-family="sans-serif" fill="#999" font-size="0.13">
+    <text x="4.25" y="10.45" text-anchor="middle">Knife photo mat. Print at 100% (Actual size), not "Fit to page".</text>
+    <text x="4.25" y="10.65" text-anchor="middle">Check: the square centres should be 6-11/16" apart across and 9-3/16" apart down.</text>
+  </g>
+</svg>

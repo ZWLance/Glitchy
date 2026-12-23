@@ -451,7 +451,9 @@
     let m = new Uint8Array(w * h);
     for (let i = 0; i < m.length; i++) m[i] = diff[i] > t ? 1 : 0;
 
-    const r = Math.max(1, Math.round(Math.max(w, h) / 900));
+    // One-pixel clean-up only: specks are dropped by size below, and a bigger
+    // radius would round off the sharp tips of a knife's profile.
+    const r = 1;
     m = morph(morph(m, w, h, r, false), w, h, r, true);   // open: drop specks
     m = morph(morph(m, w, h, r, true), w, h, r, false);   // close: bridge tiny gaps
     m = fillHoles(m, w, h);

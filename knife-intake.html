@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knife Intake | Fort White Custom Wood Works</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="theme-color" content="#3b2416">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .intake-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .intake-grid { grid-template-columns: 1fr; } }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+    .panel h3 { margin-top: 0; }
+    .big-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 14px; }
+    .big-buttons label.btn { cursor: pointer; }
+    .big-buttons input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .tips { margin: 0; padding-left: 1.1em; }
+    .tips li { margin-bottom: 6px; }
+    #status { font-weight: 600; margin: 10px 0; }
+    #status.warn { color: #8a1c1c; }
+    .preview { position: relative; background: #222; border-radius: 10px; overflow: hidden; }
+    .preview canvas { display: block; width: 100%; height: auto; }
+    .knives { display: grid; gap: 16px; margin-top: 18px; }
+    .kcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    @media (max-width: 720px) { .kcard { grid-template-columns: 1fr; } }
+    .kcard.saved { opacity: .55; }
+    .kdraw { background: #fbf5ea; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+    .kdraw svg { width: 100%; height: auto; max-height: 220px; }
+    .knum { font: 700 1.3rem var(--slab); color: var(--cedar); }
+    .kdims { font: 700 1.05rem var(--slab); margin: 6px 0; }
+    .match { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; margin: 8px 0; }
+    .match svg { width: 100%; height: auto; background: var(--cream); border: 1px solid var(--line); border-radius: 6px; }
+    .pct { font: 700 1.1rem var(--slab); }
+    .tier-same { color: #1d6b3a; } .tier-very { color: var(--cedar); } .tier-related, .tier-none { color: var(--muted); }
+    .kform { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+    .kform .full { grid-column: 1 / -1; }
+    .log-set { border-top: 1px solid var(--line); padding: 12px 0; }
+    .log-set h4 { margin: 0 0 6px; font: 700 1.05rem var(--slab); }
+    .log-set .single { color: #8a1c1c; font-weight: 600; }
+    .log-knives { display: flex; flex-wrap: wrap; gap: 10px; }
+    .log-knife { width: 150px; font-size: .85rem; }
+    .log-knife svg { width: 100%; height: auto; background: #fbf5ea; border: 1px solid var(--line); border-radius: 6px; }
+    .log-knife button { font-size: .8rem; padding: 2px 8px; margin-top: 4px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 6px 0 12px; }
+    .stats b { font: 700 1.5rem var(--slab); color: var(--cedar); display: block; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="wrap">
+      <div class="eyebrow" style="color:var(--pine)">Shop tool</div>
+      <h1>Knife Intake</h1>
+      <p class="lead">Scan or photograph moulder knives. Each one is measured, checked against the knives already logged to find its mates, and checked against the catalog to name its pattern.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:20px">
+    <div class="wrap">
+      <div class="intake-grid">
+        <div class="panel">
+          <h3>1. Scan or photograph</h3>
+          <div class="big-buttons">
+            <label class="btn" for="fScan">Choose a scan</label>
+            <input id="fScan" type="file" accept="image/*">
+            <label class="btn ghost" for="fPhoto">Take a photo</label>
+            <input id="fPhoto" type="file" accept="image/*" capture="environment">
+          </div>
+          <div class="field">
+            <label for="dpi">Scan resolution</label>
+            <select id="dpi">
+              <option value="auto">Read it from the scan file</option>
+              <option value="300">300 dpi</option>
+              <option value="400">400 dpi</option>
+              <option value="600">600 dpi</option>
+              <option value="1200">1200 dpi</option>
+            </select>
+            <div class="hint">Only used for scans. Photos are measured from the knife mat or a 1" square.</div>
+          </div>
+          <p id="status" class="hint">No picture yet.</p>
+        </div>
+        <div class="panel">
+          <h3>How to get a clean picture</h3>
+          <p><strong>Scanner (best):</strong></p>
+          <ul class="tips">
+            <li>Lid closed, 300 or 600 dpi, saved as JPG or PNG (not PDF).</li>
+            <li>Several knives per scan is fine. Leave about 1/2" between them and keep them off the glass edges.</li>
+            <li>Wipe the oil off first: a wet smear reads as part of the knife.</li>
+          </ul>
+          <p><strong>Phone:</strong></p>
+          <ul class="tips">
+            <li><a href="#" id="matLink">Print the knife mat</a> at 100% (Actual size) and lay the knives on it, inside the four black squares.</li>
+            <li>Even, overhead light with no hard shadows: daylight from a window or two lamps, one each side. No flash.</li>
+            <li>Hold the phone above the mat so all four squares are in the picture. It doesn't need to be perfectly square: the squares correct the tilt.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="preview" id="previewWrap" hidden><canvas id="preview"></canvas></div>
+      <div class="knives" id="knives"></div>
+
+      <h2 style="margin-top:40px">Knife log</h2>
+      <p class="hint">Saved on this device only. Download the log now and then, and use Import to move it to another phone or computer.</p>
+      <div class="stats" id="logStats"></div>
+      <div class="row-actions">
+        <button class="btn" id="exportCsv" type="button">Download log (CSV)</button>
+        <label class="btn ghost" for="importLog" style="cursor:pointer">Import a log</label>
+        <input id="importLog" type="file" accept=".csv,text/csv" hidden>
+        <button class="btn ghost" id="clearLog" type="button">Clear log…</button>
+      </div>
+      <div id="log"></div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/lumber-math.js"></script>
+  <script src="js/profile-match.js"></script>
+  <script src="js/profiles.js"></script>
+  <script src="js/knife-trace.js"></script>
+  <script src="js/knife-intake.js"></script>
+</body>
+</html>

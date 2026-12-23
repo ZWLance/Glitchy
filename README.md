@@ -12,6 +12,7 @@ Plain HTML/CSS/JavaScript with no build step and no server code. It can be hoste
 | Lumber Calculator | `calculator.html` | `js/lumber-math.js` |
 | Contact | `contact.html` | `js/config.js` |
 | Pattern Check (shop tool, not in the menu) | `pattern-check.html` | `data/patterns.csv` + `profiles/*.svg` |
+| Knife Intake (shop tool, not in the menu) | `knife-intake.html` | scans / phone photos; log saved on the device |
 
 **Business info, phone, email, hours, social links and data sources all live in `js/config.js`.** Edit that file first.
 
@@ -66,6 +67,25 @@ Each profile is reduced to a fingerprint: the face height at 96 points across, t
 - Patterns without a `profile` aren't compared. Their drawings are generic placeholders by category, and every crown would match every other crown.
 
 The catalog searches, filters and pages through thousands of rows in the browser without trouble.
+
+## Knife intake (`knife-intake.html`)
+
+For sorting the knife pile: scan or photograph knives and each one is traced, measured, matched to its mates already logged, and matched to a catalog pattern.
+
+- **Scanner (best):** lid closed, 300 or 600 dpi, JPG or PNG. The resolution is read from the file (or pick it). Several knives per scan, about 1/2" apart. Wipe off oil first.
+- **Phone:** print the **knife mat** (link on the page; letter size, a black square in each corner) at 100%. Lay the knives inside the squares and shoot with even, shadow-free light. The four squares correct the scale *and* the camera tilt. A single loose 1" square also works, for shots taken straight down.
+- **Matching:** a knife's cutting edge is the moulding face upside down, so knives are compared to the catalog by edge shape. Knives are compared to each other by edge (and width within 1/16"), so regrinding, which shortens the blank but keeps the edge, doesn't hide a mate.
+- **The log** is kept in that browser (phone or computer). It's grouped by set, with single knives flagged as "no mate yet". **Download log (CSV)** includes every knife's outline in inches, which can be turned into catalog profiles. **Import** moves a log between devices.
+
+Tested on simulated scans and photos of knives ground to the shop's real profiles (`tests/knife-trace.test.js`):
+
+| Test | Result |
+|---|---|
+| Scanner, 300 dpi | Width within 0.002" |
+| Knife mat photo, strong tilt and uneven light | Widths within 0.002" |
+| Match to catalog pattern and to mates | 96–99% |
+
+Sharp tips can read up to about 1/64"–1/32" short. Real photos still need a try-out to tune the lighting advice.
 
 ## Projects
 
